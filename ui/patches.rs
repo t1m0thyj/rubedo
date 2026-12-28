@@ -90,6 +90,12 @@ const PATCHES: &[(&str, &str, &str)] = &[
     ("history: Back and Forward", "function navGo(step) {\n", "function navGo(step) {\n  return history.go(step);\n"),
     // Views of Kiri's own engine: nothing links to them, and an old saved one opens Containers.
     ("hidden views", "function show(view) {\n", "function show(view) {\n  if (Rubedo.hidden.has(view)) view = \"containers\";\n"),
+    // From machines.js, which is left out: naming it would stop every page.
+    ("no machines to draw", "builds: renderBuilds, machines: renderMachines }", "builds: renderBuilds }"),
+    // Split view calls every exit but 0 failed; the table knows what was stopped.
+    ("split: a stopped container isn't failed", "\n      const failed = x.State === \"dead\" || /Exited \\([1-9]/.test(x.Status || \"\");", "\n      const failed = x.State === \"dead\" || (x.State === \"exited\" && exitCode(x) !== 0 && !stoppedNotFailed(x));"),
+    ("the same, in a project", "\n        const failed = x.State === \"dead\" || /Exited \\([1-9]/.test(x.Status || \"\");", "\n        const failed = x.State === \"dead\" || (x.State === \"exited\" && exitCode(x) !== 0 && !stoppedNotFailed(x));"),
+    ("the same, for the project", "g.allCs.some((x) => x.State === \"dead\" || /Exited \\([1-9]/.test(x.Status || \"\"))", "g.allCs.some((x) => x.State === \"dead\" || (x.State === \"exited\" && exitCode(x) !== 0 && !stoppedNotFailed(x)))"),
     ("hidden settings", "  const curTab = prefs.tab || \"general\";\n", "  const curTab = Rubedo.tabs.has(prefs.tab) ? prefs.tab : \"general\";\n"),
 ];
 
@@ -103,7 +109,8 @@ const CUTS: &[(&str, &str, &str, &str)] = &[
     ),
     ("their tabs", "${tab(\"resources\", \"stack\", tr(\"Resources\"))}", "${tab(\"registries\", \"lock\"", "${tab(\"storage\", \"harddrive\", tr(\"Storage\"))}"),
     ("moving Kiri's data folder", "    <div class=\"pref st-pref\">\n      <span class=\"t st-t\"><span>${tr(\"Storage location\")}", "  </div>`;\n}\n\nfunction storageConfirm", ""),
-    ("and the rest", "${tab(\"kubernetes\", \"pods\", \"Kubernetes\")}", "${tab(\"about\", \"info\"", ""),
+    ("and the rest", "${tab(\"kubernetes\", \"k8s\", \"Kubernetes\")}", "${tab(\"about\", \"info\"", ""),
+    ("showing Kubernetes, Machines and USB in the sidebar", "    <h4 class=\"apg\">${tr(\"Sidebar\")}</h4>", "    <h4 class=\"apg\">${tr(\"Lists and text\")}</h4>", ""),
     // Kiri's makers made Kiri, not this: say so, and don't send its users to their support.
     (
         "about: credits",

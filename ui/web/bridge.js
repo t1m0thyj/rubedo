@@ -951,7 +951,7 @@ done`;
   function where() {
     const d = ui.detail, full = !!ui.drawer?.full;
     if (d) return { view: "containers", item: d.name, tab: d.tab === "overview" ? "" : d.tab, full };
-    if (ui.view === "compose") return { view: "compose", item: cmp.open || "", tab: cmp.open && cmp.tab !== "structure" ? cmp.tab : "" };
+    if (ui.view === "compose") return { view: "compose", item: cmp.open || "", tab: cmp.open && cmp.tab !== "structure" ? cmp.tab : "", full: !!cmp.open && full };
     if (ui.view === "settings") return { view: "settings", item: "", tab: Rubedo.tabs.has(pagePrefs().tab) ? pagePrefs().tab : "general" };
     const item = ui.imgd?.name || ui.vold?.name || (ui.netd && (ui.networks.find((n) => n.Id === ui.netd.id)?.Name || ui.netd.id)) || "";
     return { view: ui.view, item, tab: "", full: !!item && full };
@@ -1033,7 +1033,7 @@ done`;
           else if (["logs", "terminal", "files"].includes(tab)) setTab(tab);
         }
       } else if (view === "compose") {
-        if (cmpProject(item)) { cmpOpen(item); if (CMP_TABS.some(([k]) => k === tab)) {
+        if (cmpProject(item)) { cmpOpen(item, null, { drawer }); if (CMP_TABS.some(([k]) => k === tab)) {
           cmp.tab = tab;
           if (tab === "services") { if (STATES.includes(q.get("show"))) cmp.sfilter = q.get("show"); setOrder("cmpsvcs", q.get("sort") || undefined); }
           if (tab === "logs") cmp.logNewest = q.has("newest");
@@ -1059,12 +1059,12 @@ done`;
   // Closing or reloading loses edits not applied or saved: the browser asks first.
   addEventListener("beforeunload", (e) => {
     const vars = document.getElementById("cmp-vars-ta"), was = cmp.vars?.text;
-    if (cmpDirty() || (vars && typeof was === "string" && vars.value !== was.replace(/\r\n?/g, "\n"))) e.preventDefault();
+    if (cmpDirty() || cmp.drafts?.size || (vars && typeof was === "string" && vars.value !== was.replace(/\r\n?/g, "\n"))) e.preventDefault();
   });
 
   // An installed app's title bar has the top bar's colour.
   const tint = () => { document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--side").trim(); };
-  new MutationObserver(tint).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  new MutationObserver(tint).observe(document.documentElement, { attributeFilter: ["data-theme", "data-tone"] });
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", tint);
   tint();
 
