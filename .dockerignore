@@ -1,0 +1,7 @@
+target
+.git
+*.md
+!ui/**/*.md
+compose*.yaml
+.env
+screenshots

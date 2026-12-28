@@ -1,0 +1,27 @@
+# Copy this to compose.yaml, and put your password in a file named .env beside it:
+#   RUBEDO_AUTH=me:a-long-password
+# Then: docker compose up -d --build
+services:
+  rubedo:
+    image: rubedo
+    build: . # Rubedo's source. Remove this line if you loaded a built image instead.
+    container_name: rubedo
+    restart: unless-stopped
+    # Open http://<this machine>:8080. If 8080 is taken, change the first number.
+    # For this machine only: "127.0.0.1:8080:8080".
+    ports: ["8080:8080"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Your folder of Compose projects, one folder each. If another tool, such as
+      # Arcane, started them, put the path it has in its own container on the right:
+      #   /opt/stacks:/app/data/projects
+      # - /opt/stacks:/opt/stacks
+    environment:
+      # Whoever can open the page is root on this machine, so it needs a password.
+      RUBEDO_AUTH: ${RUBEDO_AUTH:?put RUBEDO_AUTH=user:password in .env}
+      # The same folder (the right-hand path), to also list projects that haven't run.
+      # RUBEDO_PROJECTS: /opt/stacks
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 20m
