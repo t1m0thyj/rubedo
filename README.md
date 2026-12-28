@@ -99,6 +99,9 @@ To add a project, make its folder and file there.
 
 - **Not here**, because they need Kiri's own engine: Kubernetes, machines, USB,
   Share, Forge builds, image scans, plugins, and the settings for them.
+- **Builds** lists what `docker build` and `docker compose build` ran on that
+  host, named after the image. Builds by Rubedo's own Apply or a separate
+  `buildx` builder aren't in it.
 - **Ports and environment**: Docker can't change a running container, so Rubedo
   makes it again with the same name, volumes, networks and limits, and puts the
   old one back if the new one doesn't start. Files written outside volumes are
@@ -136,7 +139,8 @@ browser, on top of the Docker Engine API. The server only passes bytes along:
   without a version, go to the engine as they are, streams and upgrades
   (`/containers/{id}/attach/ws`) included.
 - `/ws` carries logs, stats, pulls and terminals over WebSockets, which don't
-  use up the browser's six connections to a host.
+  use up the browser's six connections to a host, and the engine's `/grpc` for the
+  build history.
 - `/kiri/*`, Kiri's own routes, answer 501 with a JSON message.
 
 Kiri's files are in [ui/kiri](ui/kiri), unchanged; every change is listed in

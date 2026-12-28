@@ -92,6 +92,9 @@ const PATCHES: &[(&str, &str, &str)] = &[
     ("hidden views", "function show(view) {\n", "function show(view) {\n  if (Rubedo.hidden.has(view)) view = \"containers\";\n"),
     // From machines.js, which is left out: naming it would stop every page.
     ("no machines to draw", "builds: renderBuilds, machines: renderMachines }", "builds: renderBuilds }"),
+    // BuildKit is part of the engine here: it doesn't sleep.
+    ("build history: nothing to wake", "${tr(\"Reading build history…\")}</h3>${oomWait() || `<p>${tr(\"BuildKit starts if it's asleep.\")}</p>`}</div></div>`);\n    return;", "${tr(\"Reading build history…\")}</h3>${oomWait()}</div></div>`);\n    return;"),
+    ("the same, in Split view", "${tr(\"Reading build history…\")}</h3>${oomWait() || `<p>${tr(\"BuildKit starts if it's asleep.\")}</p>`}</div></div>`);\n      return false;", "${tr(\"Reading build history…\")}</h3>${oomWait()}</div></div>`);\n      return false;"),
     // Split view calls every exit but 0 failed; the table knows what was stopped.
     ("split: a stopped container isn't failed", "\n      const failed = x.State === \"dead\" || /Exited \\([1-9]/.test(x.Status || \"\");", "\n      const failed = x.State === \"dead\" || (x.State === \"exited\" && exitCode(x) !== 0 && !stoppedNotFailed(x));"),
     ("the same, in a project", "\n        const failed = x.State === \"dead\" || /Exited \\([1-9]/.test(x.Status || \"\");", "\n        const failed = x.State === \"dead\" || (x.State === \"exited\" && exitCode(x) !== 0 && !stoppedNotFailed(x));"),

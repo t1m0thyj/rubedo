@@ -20,7 +20,7 @@ const Rubedo = (() => {
   const emit = (type, e = {}) => {
     window.kiri.on({ type, ...e });
     if (type === "lists" && asked) { composeprojects(asked); asked = null; }
-    if (type === "lists" || type === "composeprojects") arrive();
+    if (type === "lists" || type === "composeprojects" || type === "builds") arrive();
   };
   const say = (kind, text, more = {}) => emit("notice", { kind, text, ...more });
   const enc = encodeURIComponent;
@@ -217,6 +217,7 @@ const Rubedo = (() => {
     listen();
     await relist();
     about();
+    countBuilds();
     projectFiles.tidy().catch(() => {});
   }
   /* Changes as they happen, instead of asking every few seconds. */
@@ -226,7 +227,9 @@ const Rubedo = (() => {
     const mine = (events = stream("/events", jsonLines((e) => { if (!/^exec_|^top$|^archive-path$|^extract-to-dir$/.test(e.Action || "") && !e.Actor?.Attributes?.[projectFiles.HELPER]) { forget(e); soon(); } })));
     mine.done.then(() => { if (events === mine) lost(new ApiError("Docker stopped", 502)); }, (e) => { if (events === mine) lost(e); });
   }
-  setInterval(() => { if (engine && !document.hidden) relist(); }, 30000);
+  // The sidebar's number of builds; the Builds page itself asks more often.
+  const countBuilds = () => { if (ui.view !== "builds") COMMANDS.builds(); };
+  setInterval(() => { if (engine && !document.hidden) { relist(); countBuilds(); } }, 30000);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
     if (engine) { relist(); vitals(); } else connect();
@@ -755,17 +758,20 @@ done`;
     }
     await relist();
   }
+  async function imageLayers(name) {
+    const [h, i] = await Promise.all([get(`/images/${enc(name)}/history`), get(`/images/${enc(name)}/json`)]), c = i.Config || {}, dig = [...(i.RootFS?.Layers || [])], made = Date.parse(i.Created) / 1000;
+    let base = made > 0; // As Kiri tells: the first lines, if dated an hour or more before the image.
+    const rows = h.reverse().map((l) => {
+      // History doesn't say which lines made a layer: one with a size did.
+      const empty = !l.Size, by = (l.CreatedBy || "").replace(/^\/bin\/sh -c #\(nop\)\s*/, "").replace(/^\/bin\/sh -c /, "RUN ").replace(/\s*# buildkit$/, "");
+      base &&= l.Created < made - 3600;
+      return { by, size: l.Size, digest: empty ? "" : dig.shift() || "", empty, created: l.Created, base };
+    });
+    return { platform: [i.Os, i.Architecture, i.Variant].filter(Boolean).join("/"), size: i.Size, config_digest: i.Id, layers: rows,
+      config: { cmd: c.Cmd, entrypoint: c.Entrypoint, workdir: c.WorkingDir, user: c.User, env: c.Env, ports: Object.keys(c.ExposedPorts || {}), labels: c.Labels, volumes: Object.keys(c.Volumes || {}), healthcheck: c.Healthcheck?.Test, stopsignal: c.StopSignal } };
+  }
   async function layers({ name }) {
-    try {
-      const [h, i] = await Promise.all([get(`/images/${enc(name)}/history`), get(`/images/${enc(name)}/json`)]), c = i.Config || {}, dig = [...(i.RootFS?.Layers || [])];
-      const rows = h.reverse().map((l) => {
-        // History doesn't say which lines made a layer: one with a size did.
-        const empty = !l.Size, by = (l.CreatedBy || "").replace(/^\/bin\/sh -c #\(nop\)\s*/, "").replace(/^\/bin\/sh -c /, "RUN ").replace(/\s*# buildkit$/, "");
-        return { by, size: l.Size, digest: empty ? "" : dig.shift() || "", empty, created: l.Created, base: false };
-      });
-      emit("imagelayers", { name, materials: [], images: [{ platform: [i.Os, i.Architecture, i.Variant].filter(Boolean).join("/"), size: i.Size, config_digest: i.Id, layers: rows,
-        config: { cmd: c.Cmd, entrypoint: c.Entrypoint, workdir: c.WorkingDir, user: c.User, env: c.Env, ports: Object.keys(c.ExposedPorts || {}), labels: c.Labels, volumes: Object.keys(c.Volumes || {}), healthcheck: c.Healthcheck?.Test, stopsignal: c.StopSignal } }] });
-    } catch (e) { emit("imagelayers", { name, error: text(e), images: [] }); }
+    try { emit("imagelayers", { name, materials: [], images: [await imageLayers(name)] }); } catch (e) { emit("imagelayers", { name, error: text(e), images: [] }); }
   }
   async function hubsearch({ name }) {
     try {
@@ -925,6 +931,7 @@ done`;
     rmnet: ({ id, name }) => remove(`/networks/${enc(id)}`, () => emit("networkremoved", { id, name: name || last?.networks.find((n) => n.Id === id)?.Name })),
     composeprojects, composelogs, composeaction,
     ...projectFiles.commands,
+    ...RubedoBuilds({ open, emit, text, imageLayers }), // The history of docker build: builds.js.
     copy: ({ name, value }) => copy(String(name || value || "")),
     open: ({ name }) => openUrl(name),
     importsources: () => emit("importsources", { sources: [] }),
@@ -943,7 +950,7 @@ done`;
      is what a page is narrowed to or sorted by, after a "?": show, gpu, search
      and sort, a log's level and newest, a folder's path. */
 
-  const VIEWS = new Set(["containers", "compose", "images", "volumes", "networks", "settings"]);
+  const VIEWS = new Set(["containers", "compose", "images", "volumes", "networks", "builds", "settings"]);
   const TOP = "rubedo.top"; // How far Forward goes, which a page can't ask.
   const nav = { going: true, at: history.state?.at || 0, list: { length: 1 + (history.state ? stored(sessionStorage, TOP).at || 0 : 0) } }; // Kiri's own shape; going until go() has read the address.
   let want = null, placed = null; // An address still to open, and the place shown.
@@ -952,6 +959,7 @@ done`;
     const d = ui.detail, full = !!ui.drawer?.full;
     if (d) return { view: "containers", item: d.name, tab: d.tab === "overview" ? "" : d.tab, full };
     if (ui.view === "compose") return { view: "compose", item: cmp.open || "", tab: cmp.open && cmp.tab !== "structure" ? cmp.tab : "", full: !!cmp.open && full };
+    if (ui.view === "builds") return { view: "builds", item: ui.bl.sel?.id || "", tab: ui.bl.sel && ui.bl.tab === "layers" ? "layers" : "", full: !!ui.bl.sel && full };
     if (ui.view === "settings") return { view: "settings", item: "", tab: Rubedo.tabs.has(pagePrefs().tab) ? pagePrefs().tab : "general" };
     const item = ui.imgd?.name || ui.vold?.name || (ui.netd && (ui.networks.find((n) => n.Id === ui.netd.id)?.Name || ui.netd.id)) || "";
     return { view: ui.view, item, tab: "", full: !!item && full };
@@ -1014,7 +1022,7 @@ done`;
   }
   // What the address names opens once the lists have it; when they don't, its list stays.
   function arrive() {
-    if (!want || !last || (want.view === "compose" && !cmp.list)) return;
+    if (!want || (want.view === "builds" ? !ui.bl.items : !last || (want.view === "compose" && !cmp.list))) return;
     const { view, item, tab, drawer, by, q, list } = want;
     if (view === "compose" && item && !cmpProject(item) && Date.now() < by) return; // Its list can come in parts.
     want = null;
@@ -1042,6 +1050,7 @@ done`;
       } else if (view === "images") { if (ui.images.some((x) => imgKey(x) === item || x.Id === item)) openImage(item, { drawer }); }
       else if (view === "volumes") { if (ui.volumes.some((x) => x.Name === item)) openVolume(item, { drawer }); }
       else if (view === "networks") { const n = ui.networks.find((x) => x.Name === item || x.Id === item); if (n) openNetwork(n.Id, { drawer }); }
+      else if (view === "builds") { const b = blFind(item); if (b) { ui.bl.tab = tab === "layers" ? tab : "steps"; openBuild(b, { drawer }); } }
       if (item && list != null) { setList(ui.view, new URLSearchParams(list)); render(); }
     });
     note(true);
@@ -1076,7 +1085,7 @@ done`;
     mac, portUrl, nav, place: () => note(),
     docker: () => /^\d+\.\d+/.exec(engine?.version.Version)?.[0] || "",
     localUrl(c) { const p = (c.Ports || []).filter((x) => x.PublicPort && x.Type === "tcp").sort((a, b) => a.PrivatePort - b.PrivatePort)[0]; return p ? portUrl(p.PublicPort) : ""; },
-    hidden: new Set(["builds", "pods", "services", "machines", "usb", "share"]),
+    hidden: new Set(["pods", "services", "machines", "usb", "share"]),
     tabs: new Set(["general", "appearance", "storage", "registries", "about"]),
   };
 })();

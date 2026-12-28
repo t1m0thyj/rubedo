@@ -5,8 +5,10 @@
 //! The first message says what to open:
 //!   {"op":"http","method":"GET","path":"/containers/x/logs?follow=1"}
 //!   {"op":"exec","id":"<exec id>","tty":true}
+//!   {"op":"grpc"}
 //! The answer is {"status":n}, then bytes as binary messages, then {"end":true}.
-//! On an exec, binary messages from the page are the command's input.
+//! On an exec, binary messages from the page are the command's input; on grpc,
+//! which is BuildKit inside the engine, they are HTTP/2 (ui/web/builds.js).
 
 use crate::{config::Endpoint, docker};
 use axum::{
@@ -39,7 +41,7 @@ pub async fn serve(mut ws: WebSocket, ep: &Endpoint) {
     let ask: Value = serde_json::from_str(&first).unwrap_or_default();
     let done = match ask["op"].as_str() {
         Some("http") => stream(&mut ws, ep, &ask).await,
-        Some("exec") => return exec(ws, ep, &ask).await,
+        Some("exec" | "grpc") => return both_ways(ws, ep, &ask).await,
         _ => Err("Unknown op".into()),
     };
     let last = match done {
@@ -101,18 +103,24 @@ fn is_id(s: &str) -> bool {
     !s.is_empty() && s.len() <= 128 && s.bytes().all(|c| c.is_ascii_alphanumeric())
 }
 
-fn start_exec(id: &str, tty: bool) -> Result<Request<Body>, String> {
-    let mut req = docker::build(Method::POST, &format!("/exec/{id}/start"), Some(json!({ "Detach": false, "Tty": tty }).to_string()))?;
+fn upgrade(ask: &Value) -> Result<Request<Body>, String> {
+    let (mut req, to) = if ask["op"] == "grpc" {
+        (docker::build(Method::POST, "/grpc", None)?, "h2c")
+    } else {
+        let id = ask["id"].as_str().filter(|i| is_id(i)).ok_or("Bad exec id")?;
+        let how = json!({ "Detach": false, "Tty": ask["tty"].as_bool().unwrap_or(false) });
+        (docker::build(Method::POST, &format!("/exec/{id}/start"), Some(how.to_string()))?, "tcp")
+    };
     req.headers_mut().insert(header::CONNECTION, HeaderValue::from_static("Upgrade"));
-    req.headers_mut().insert(header::UPGRADE, HeaderValue::from_static("tcp"));
+    req.headers_mut().insert(header::UPGRADE, HeaderValue::from_static(to));
     Ok(req)
 }
 
-/// A command in a container, with its input and output on the socket.
-async fn exec(mut ws: WebSocket, ep: &Endpoint, ask: &Value) {
+/// A command in a container, with its input and output on the socket, or a
+/// connection to BuildKit.
+async fn both_ways(mut ws: WebSocket, ep: &Endpoint, ask: &Value) {
     let opened = async {
-        let id = ask["id"].as_str().filter(|i| is_id(i)).ok_or("Bad exec id")?;
-        let mut res = docker::send(ep, start_exec(id, ask["tty"].as_bool().unwrap_or(false))?).await?;
+        let mut res = docker::send(ep, upgrade(ask)?).await?;
         if res.status().as_u16() != 101 {
             let status = res.status().as_u16();
             let body = res.into_body().collect().await.map(|b| b.to_bytes()).unwrap_or_default();

@@ -1,9 +1,9 @@
 /* rubedo's additions to Kiri's page. */
 
 /* Parts of Kiri's own engine and app, with nothing behind them on Docker. */
-[data-view="builds"], [data-view="pods"], [data-view="services"], [data-view="machines"], [data-view="usb"], [data-view="share"],
+[data-view="pods"], [data-view="services"], [data-view="machines"], [data-view="usb"], [data-view="share"],
 aside > .navlabel:not(#docker-label), #tacct, #vm-toggle, #strip .lights,
-[data-cmpopenfile], [data-imgtab="security"], [data-scan], [data-reveal], [data-websign], [data-composeforget], [data-cmpforget], [data-memmore] { display: none !important; }
+[data-cmpopenfile], [data-imgtab="security"], [data-bltab="security"], [data-scan], [data-reveal], [data-websign], [data-composeforget], [data-cmpforget], [data-memmore] { display: none !important; }
 
 /* In a tab the browser has Back and Forward; as an installed app, the window has the icon and name. */
 #nav-back, #nav-fwd { display: none; }
