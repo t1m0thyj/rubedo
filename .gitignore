@@ -1,0 +1,4 @@
+/target
+# Yours: copied from compose.example.yaml, and its password.
+/compose.yaml
+.env

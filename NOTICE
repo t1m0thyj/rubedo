@@ -1,0 +1,12 @@
+Rubedo
+
+This product includes software from Kiri (https://github.com/libracoder/kiri),
+the files in ui/kiri, licensed under the Apache License, Version 2.0.
+At build time rubedo changes Kiri's index.html as listed in ui/patches.rs.
+Rubedo is an independent port and isn't made or endorsed by Kiri's authors.
+
+It also includes wterm (https://github.com/vercel-labs/wterm), @wterm/dom and
+@wterm/core 0.6.1, the files in ui/wterm, licensed under the Apache License,
+Version 2.0 (ui/wterm/LICENSE).
+
+Brand logos in ui/kiri/brands.rs are trademarks of their owners.
