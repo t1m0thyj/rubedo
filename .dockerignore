@@ -4,4 +4,4 @@ target
 !ui/**/*.md
 compose*.yaml
 .env
-screenshots
+docs
