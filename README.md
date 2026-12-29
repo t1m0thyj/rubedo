@@ -161,8 +161,13 @@ bridge.js, or does nothing), then builds, which names every patch to fix.
 
 ```sh
 cargo test
+cargo build && node tests/ui.mjs
 DOCKER_HOST=tcp://127.0.0.1:2375 cargo run
 ```
+
+[tests/ui.mjs](tests/ui.mjs) opens the page in Chrome or Edge against a made-up
+Docker. Run it after updating Kiri: it finds what still builds and no longer
+works. It needs Node 22 and no packages.
 
 ## Licence
 
