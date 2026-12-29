@@ -1083,7 +1083,7 @@ done`;
   const here = () => (location.hostname.includes(":") && !location.hostname.startsWith("[") ? `[${location.hostname}]` : location.hostname);
   const portUrl = (port) => `${Number(port) === 443 || Number(port) === 8443 ? "https" : "http"}://${here()}:${Number(port)}`;
   return {
-    mac, portUrl, nav, place: () => note(), updatesPref: updates.pref,
+    mac, portUrl, nav, place: () => note(), updatesPref: updates.pref, updateDot: updates.dot,
     docker: () => /^\d+\.\d+/.exec(engine?.version.Version)?.[0] || "",
     localUrl(c) { const p = (c.Ports || []).filter((x) => x.PublicPort && x.Type === "tcp").sort((a, b) => a.PrivatePort - b.PrivatePort)[0]; return p ? portUrl(p.PublicPort) : ""; },
     hidden: new Set(["pods", "services", "machines", "usb", "share"]),

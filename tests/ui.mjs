@@ -148,9 +148,9 @@ const tests = {
   },
 
   async "image updates are checked once a day, when asked for"({ open }) {
-    const page = await open("#/settings/general", `
-      window.notes = []; let allowed = "default";
-      window.Notification = class { constructor(title, { body }) { notes.push([title, body]); } close() {} static get permission() { return allowed; } static async requestPermission() { return (allowed = "granted"); } };`);
+    const page = await open("#/settings/general");
+    // What the page says of updates, from the start.
+    await page.until("the page", () => { window.said = []; const on = kiri.on; kiri.on = (e) => { if (e.type === "notice") said.push(e.text); return on(e); }; return true; });
     const KEY = "rubedo.updates", looked = () => docker.asked.filter((a) => a.includes("/distribution/")).map((a) => a.slice(18, -5)).sort();
     const turn = (on) => page.click(`[data-imageupdates="${+on}"]`), state = () => page.run((k) => JSON.parse(localStorage.getItem(k)), KEY);
     const status = (t) => page.until(`"${t}" in Settings`, (x) => document.querySelector("[data-imageupdates]").closest(".pref").textContent.includes(x), t);
@@ -165,7 +165,20 @@ const tests = {
     await status("newer nginx:latest.");
     await status("Couldn't check ghcr.io/x/app:1.");
     assert.deepEqual(looked(), TAGS, "each tag once; none pinned or built here");
-    assert.deepEqual(await page.run(() => notes), [["1 image has an update", "nginx:latest"]]);
+    assert.deepEqual(await page.run(() => said), ["1 image has an update: nginx:latest"]);
+    await page.shows("1 image has an update: nginx:latest", "body");
+
+    // Which of the list's containers have a dot, once `has` is there.
+    const dots = async (view, has, want) => {
+      await page.run((v) => show(v), view);
+      await page.shows(has);
+      await page.until(`dots in ${view} on: ${want || "none"}`, (w) => [...document.querySelectorAll("#content tr.row:has(.upd-dot)")].map((r) => r.dataset.key[0]).join() === w, want);
+    };
+    await dots("containers", "cache", "");
+    await dots("compose", "shop-web-1", "a");
+    await page.run((id) => openDetail(id), "a".repeat(64));
+    await page.until("the dot on its page", () => document.querySelector(".dhead .upd-dot"));
+    await page.run(() => { setPref("tab", "general"); show("settings"); });
 
     await later(23 * HOUR);
     await sleep(300);
@@ -173,11 +186,13 @@ const tests = {
     await later(25 * HOUR);
     await until("the next day's check", () => looked().length === 8);
     await status("Checked just now");
-    assert.equal(await page.run(() => notes.length), 1, "no news, no notification");
+    assert.equal(await page.run(() => said.length), 1, "no news, so nothing said");
 
     docker.images[0].RepoDigests = [`nginx@${digest("b")}`];
     docker.changed("image", "pull", "nginx:latest");
     await status("nothing newer.");
+    await dots("compose", "shop-web-1", "");
+    await page.run(() => show("settings"));
 
     docker.registry = {};
     await later(25 * HOUR);

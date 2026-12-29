@@ -162,7 +162,9 @@ export class Docker {
       if (h && what === "logs") return r.end(framed(h.log));
       if (h && what === "archive" && q.method === "PUT") { Object.assign(h.files, untar(raw)); return say(null); }
       if (h && what === "archive") return r.end(tar("compose.yaml", Buffer.from(this.file)));
-      if (h && what === "exec") { const x = `exec${this.execs.size}`; this.execs.set(x, h); return say({ Id: x }, 201); }
+      if (what === "exec") { const x = `exec${this.execs.size}`; this.execs.set(x, h?.files["draft.yaml"]); return say({ Id: x }, 201); }
+      if (c && what === "stats") { r.writeHead(200); return r.flushHeaders(); } // None yet.
+      if (h && what === "wait") return say({ StatusCode: h.code });
       if (h && !what && q.method === "DELETE") return say(null, 204);
     }
     this.unknown.push(route);
@@ -174,6 +176,8 @@ export class Docker {
     const to = q.headers.upgrade;
     socket.write(`HTTP/1.1 101 UPGRADED\r\nConnection: Upgrade\r\nUpgrade: ${to}\r\n\r\n`);
     if (q.url === "/grpc") { if (head.length) socket.unshift(head); return this.#grpc.emit("connection", socket); }
-    socket.end(framed(this.#plan(this.execs.get(q.url.split("/")[2]).files["draft.yaml"])));
+    // Other commands, in the containers themselves, say nothing.
+    const draft = this.execs.get(q.url.split("/")[2]);
+    socket.end(framed(draft ? this.#plan(draft) : ""));
   }
 }

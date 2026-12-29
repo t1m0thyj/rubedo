@@ -12,6 +12,9 @@ aside > .navlabel:not(#docker-label), #tacct, #vm-toggle, #strip .lights,
 @media (max-width: 640px) { .brand span { display: none; } }
 @media (display-mode: standalone) { #nav-back, #nav-fwd { display: grid; } .brand { display: none; } }
 
+/* A newer image for a container (updates.js): Kiri's blue for news, as red is for what failed. */
+.upd-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 1.5px var(--bg); }
+
 /* wterm in Kiri's terminal pane: the pane has its own edges, and only whole rows fit. */
 .htx .wterm { padding: 0; border-radius: 0; box-shadow: none; height: round(down, 100%, var(--term-row-height, 1px)); scrollbar-width: thin; }
 .htx .wterm textarea { user-select: text; }

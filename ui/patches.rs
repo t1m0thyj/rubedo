@@ -58,6 +58,9 @@ const PATCHES: &[(&str, &str, &str)] = &[
     // Its own name, so its own mark: a red stone, for the last stage of the alchemists' work.
     ("search", "tr(\"Search Kiri…\")", "\"Search…\""),
     ("mark", "<g transform=\"skewX(-10) translate(5 0)\"><rect x=\"2\" y=\"1\" width=\"26\" height=\"30\" rx=\"8\" fill=\"#E0B420\"/>\n  <path d=\"M2 9a8 8 0 0 1 8-8h10a8 8 0 0 1 8 8v-.5H2z\" fill=\"#F2CF5B\"/>\n  <ellipse cx=\"12\" cy=\"15\" rx=\"2.6\" ry=\"3\" fill=\"#0F1419\"/><ellipse cx=\"20\" cy=\"15\" rx=\"2.6\" ry=\"3\" fill=\"#0F1419\"/></g></svg>`;", "<path d=\"M15 1 28 9v14l-13 8-13-8V9z\" fill=\"#C8323C\"/><path d=\"M15 1 28 9l-13 8L2 9z\" fill=\"#EE6A62\"/><path d=\"M15 17v14L2 23V9z\" fill=\"#A3202F\"/></svg>`;"),
+    // Kiri's mark there says a container has an address, which is under its name too.
+    ("a waiting update on a container's icon: in the lists", "${reach ? `<span class=\"kbadge\" title=\"${tr(\"Reachable at {addr}\", { addr: esc(domain) })}\">${KDOT}</span>` : \"\"}", "${Rubedo.updateDot(c)}"),
+    ("the same: on its page", "${reachable ? `<span class=\"kbadge\" title=\"${tr(\"Reachable at {url}\", { url: esc(domain) })}\">${KDOT}</span>` : \"\"}", "${Rubedo.updateDot(c)}"),
     ("the visitor's system, not the server's", "const OS = WIN ? \"Windows\" : LINUX ? \"Linux\" : \"macOS\",", "const OS = \"the browser\","),
     ("about: kernel", "<dt>${tr(VM)}</dt><dd>${a?.running ? `${a.awake ? tr(\"Running\") : tr(\"Asleep\")} · ${tr(\"kernel {version}\", { version: esc(a.kernel) })}` : \"—\"}</dd>", "<dt>Kernel</dt><dd>${esc(a?.kernel || \"—\")}</dd>"),
     ("about: name", "<div class=\"n\">Kiri <span class=\"devband\">DEV</span></div><div class=\"muted\">${tr(\"A small, fast container runtime.\")}</div>", "<div class=\"n\">Rubedo</div><div class=\"muted\">Kiri's window as a web page, on any Docker Engine.</div>"),
