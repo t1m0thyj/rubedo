@@ -127,6 +127,11 @@ To add a project, make its folder and file there.
   not only those started with `--gpus`.
 - **Terminal** tabs open in containers, not on the host.
 - **Registry sign-ins** stay in the browser tab and are forgotten with it.
+- **Image updates**: Settings → General can check once a day, while Rubedo is
+  open, whether the tags your containers use have changed in their registries,
+  and show a browser notification (over HTTPS or on `localhost`). Off by default.
+  It pulls nothing and doesn't look for newer tags. A check may count towards
+  Docker Hub's pull limit; private images need a sign-in in that tab.
 - **Docker Hub** search and its list of an image's tags work. For other
   registries, type the tag.
 - Layer sizes are Docker's: on disk, not compressed.

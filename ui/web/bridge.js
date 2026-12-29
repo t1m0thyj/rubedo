@@ -218,6 +218,7 @@ const Rubedo = (() => {
     await relist();
     about();
     countBuilds();
+    updates.due();
     projectFiles.tidy().catch(() => {});
   }
   /* Changes as they happen, instead of asking every few seconds. */
@@ -229,7 +230,7 @@ const Rubedo = (() => {
   }
   // The sidebar's number of builds; the Builds page itself asks more often.
   const countBuilds = () => { if (ui.view !== "builds") COMMANDS.builds(); };
-  setInterval(() => { if (engine && !document.hidden) { relist(); countBuilds(); } }, 30000);
+  setInterval(() => { if (engine && !document.hidden) { relist(); countBuilds(); } if (engine) updates.due(); }, 30000);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
     if (engine) { relist(); vitals(); } else connect();
@@ -664,6 +665,15 @@ done`;
     loginList();
   }
 
+  // The registry's own answer for a tag, by way of the engine: updates.js.
+  const updates = RubedoUpdates({
+    lists: () => last, store, stored, say,
+    async look(name) {
+      const auth = authFor(hostOf(split(name)[0]));
+      return (await call("GET", `/distribution/${name}/json`, undefined, { headers: auth ? { "X-Registry-Auth": auth } : {}, signal: AbortSignal.timeout(60000) })).json();
+    },
+  });
+
   const pulls = new Map();
   function pullError(e, from, tag) {
     if (/^(Error response from daemon: )?pull access denied for /.test(e) || /repository does not exist/.test(e)) return `Couldn't find an image called ${from}. Check the name; if it's private, sign in to its registry first.`;
@@ -1073,7 +1083,7 @@ done`;
   const here = () => (location.hostname.includes(":") && !location.hostname.startsWith("[") ? `[${location.hostname}]` : location.hostname);
   const portUrl = (port) => `${Number(port) === 443 || Number(port) === 8443 ? "https" : "http"}://${here()}:${Number(port)}`;
   return {
-    mac, portUrl, nav, place: () => note(),
+    mac, portUrl, nav, place: () => note(), updatesPref: updates.pref,
     docker: () => /^\d+\.\d+/.exec(engine?.version.Version)?.[0] || "",
     localUrl(c) { const p = (c.Ports || []).filter((x) => x.PublicPort && x.Type === "tcp").sort((a, b) => a.PrivatePort - b.PrivatePort)[0]; return p ? portUrl(p.PublicPort) : ""; },
     hidden: new Set(["pods", "services", "machines", "usb", "share"]),

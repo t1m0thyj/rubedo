@@ -108,7 +108,7 @@ const CUTS: &[(&str, &str, &str, &str)] = &[
         "settings of Kiri's own app and VM",
         "    <div class=\"pref\"><span class=\"t\">${tr(\"Closing the window\")}</span>",
         "  </div>`;\n  };\n  const appearancePane",
-        "",
+        "    ${Rubedo.updatesPref()}\n",
     ),
     ("their tabs", "${tab(\"resources\", \"stack\", tr(\"Resources\"))}", "${tab(\"registries\", \"lock\"", "${tab(\"storage\", \"harddrive\", tr(\"Storage\"))}"),
     ("moving Kiri's data folder", "    <div class=\"pref st-pref\">\n      <span class=\"t st-t\"><span>${tr(\"Storage location\")}", "  </div>`;\n}\n\nfunction storageConfirm", ""),

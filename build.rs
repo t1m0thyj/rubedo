@@ -99,7 +99,7 @@ fn page(keys: &BTreeSet<String>) -> String {
     let mut page = without_comments(&patched(read("ui/kiri/index.html")));
     // In a <script>, `</` could end it.
     let words = json!({ "en": keys }).to_string().replace("</", "<\\/");
-    let script = ["terminal", "compose", "details", "builds", "bridge"].map(|f| read(&format!("ui/web/{f}.js"))).join("\n");
+    let script = ["terminal", "compose", "details", "builds", "updates", "bridge"].map(|f| read(&format!("ui/web/{f}.js"))).join("\n");
     let style = format!("{}\n{}", read("ui/wterm/terminal.css"), read("ui/web/web.css"));
     for (slot, with) in [
         ("/*ICONS*/", read("ui/kiri/icons.js")),
