@@ -66,7 +66,9 @@ export class Docker {
     this.helpers = [];   // The containers Rubedo made: {id, body, files, running}
     this.execs = new Map();
     this.file = COMPOSE_FILE;
-    this.registry = { "nginx:latest": digest("b"), "postgres:17": digest("c") }; // What each tag is there.
+    this.registry = { "nginx:latest": digest("b"), "postgres:17": digest("c"), "ghcr.io/x/app:1": digest("d") }; // What each tag is there.
+    this.private = new Set(["ghcr.io/x/app:1"]); // For those signed in.
+    this.pulledAs = null;
     const make = (n, name, Image, ImageID, more = {}) => ({ Id: n.repeat(64), Names: [`/${name}`], Image, ImageID, State: "running", Status: "Up 2 hours", Created: 1767000000, Command: "run", Ports: [], Labels: {}, Mounts: [], NetworkSettings: { Networks: { bridge: {} } }, HostConfig: { NetworkMode: "bridge" }, ...more });
     const shop = (service, image) => ({ Labels: {
       [`${P}project`]: "shop", [`${P}service`]: service, [`${P}oneoff`]: "False", [`${P}config-hash`]: `hash-${service}`, [`${P}image`]: image, [`${P}version`]: "5.8.1",
@@ -142,9 +144,12 @@ export class Docker {
       this.helpers.push(h);
       return say({ Id: h.id }, 201);
     }
+    if (route === "POST /images/create") { this.pulledAs = JSON.parse(Buffer.from(q.headers["x-registry-auth"] || "bnVsbA", "base64url")); return say({ status: "Done" }); }
+    if (route === "POST /auth") return say({ Status: "Login Succeeded" });
     if (path.startsWith("/distribution/")) {
-      const now = this.registry[path.slice(14, -5)];
-      return now ? say({ Descriptor: { digest: now } }) : say({ message: "denied" }, 401);
+      const name = path.slice(14, -5), now = this.registry[name];
+      if (this.private.has(name) && !q.headers["x-registry-auth"]) return say({ message: "unauthorized" }, 401);
+      return now ? say({ Descriptor: { digest: now } }) : say({ message: "toomanyrequests: slow down" }, 429);
     }
     if (m?.[1] === "exec") return say({ ExitCode: 0 });
     if (m?.[1] === "images" && m[3] === "json") return say({ Id: this.images.find((i) => i.Id === m[2])?.Id || digest("0"), RepoTags: [], RepoDigests: [], Created: "2026-01-01T00:00:00Z", Config: { Env: [] }, RootFS: { Layers: [] } });

@@ -161,9 +161,11 @@ const tests = {
     await sleep(300);
     assert.deepEqual(looked(), [], "off by default");
 
+    docker.private.add("redis:8");
     await turn(true);
-    await status("newer nginx:latest.");
-    await status("Couldn't check ghcr.io/x/app:1.");
+    await status("Checked just now: 1 image has an update.");
+    await status("Docker Hub refused redis:8: if it's private");
+    await status("refused ghcr.io/x/app:1: if it's private, sign in under Registries.");
     assert.deepEqual(looked(), TAGS, "each tag once; none pinned or built here");
     assert.deepEqual(await page.run(() => said), ["1 image has an update: nginx:latest"]);
     await page.shows("1 image has an update: nginx:latest", "body");
@@ -194,9 +196,23 @@ const tests = {
     await dots("compose", "shop-web-1", "");
     await page.run(() => show("settings"));
 
+    // The way there, and signing in asks again without waiting a day.
+    await page.click(".pref [data-stab=\"registries\"]");
+    await page.shows("Sign in to a registry", ".settings-body");
+    const HUB = "https://index.docker.io/v1/", still = async () => (await state()).failed.map(([name]) => name).join();
+    for (const [server, left] of [[HUB, "ghcr.io/x/app:1"], ["ghcr.io", ""]]) {
+      await page.run((name) => send("login", { name, value: { username: "me", secret: "s" } }), server);
+      await until(`the check after signing in to ${server}`, async () => (await still()) === left);
+    }
+    await page.run(() => send("pull", { name: "redis:8" }));
+    await until("a pull as who signed in", () => docker.pulledAs?.username === "me" && docker.pulledAs.serveraddress === HUB);
+    await page.click('button[data-stab="general"]');
+    await page.until("no more of it", () => !document.querySelector(".settings-body").textContent.includes("refused"));
+
     docker.registry = {};
     await later(25 * HOUR);
     await until("a check that fails", async () => (await state()).failed.length === 4);
+    await status("toomanyrequests: slow down");
     assert.ok(Date.now() - (await state()).at > 24 * HOUR, "tried again in an hour, not a day");
   },
 };

@@ -133,7 +133,8 @@ To add a project, make its folder and file there.
   marks a waiting update; Kiri's mark there, for a container with an address, is
   gone.
   It pulls nothing and doesn't look for newer tags. A check may count towards
-  Docker Hub's pull limit; private images need a sign-in in that tab.
+  Docker Hub's pull limit; private images need a sign-in in that tab, and
+  Settings says so.
 - **Docker Hub** search and its list of an image's tags work. For other
   registries, type the tag.
 - Layer sizes are Docker's: on disk, not compressed.

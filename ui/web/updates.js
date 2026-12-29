@@ -5,8 +5,9 @@
 "use strict";
 const RubedoUpdates = ({ look, lists, store, stored, say }) => {
   const KEY = "rubedo.updates", HOUR = 3600e3, DAY = 24 * HOUR;
-  const on = () => prefs.imageUpdates === true; // The page's, as are split, isBuildWorker, setPref, render, offOn, esc and ago.
-  // {at: when the last check ended, tried: when it began, found: [[name, digest]], failed: [name]}
+  const on = () => prefs.imageUpdates === true; // The page's, as are split, isBuildWorker, hostOf, setPref, render, offOn, esc and ago.
+  // {at: when the last check ended, tried: when it began, found: [[name, digest]], failed: [[name, why]]}; why is SIGN_IN or the error
+  const SIGN_IN = "sign in";
   const saved = () => ({ at: 0, tried: 0, found: [], failed: [], ...stored(localStorage, KEY) });
   let busy = false, found = new Map(saved().found); // Read for every row, so not from storage each time.
   const keep = (s) => { store(localStorage, KEY, s); found = new Map(s.found); };
@@ -22,14 +23,14 @@ const RubedoUpdates = ({ look, lists, store, stored, say }) => {
   }
   // Without those pulled or removed since.
   const waits = (name) => found.has(name) && digests(name)?.includes(found.get(name)) === false;
-  const behind = () => [...found.keys()].filter(waits);
+  const count = (n) => (n === 1 ? "1 image has an update" : `${n} images have updates`);
   /* On a container's icon, in place of the mark Kiri has there for one with an address. */
   const dot = (c) => (on() && waits(c.Image) ? `<span class="kbadge" role="img" title="Newer ${esc(c.Image)} available" aria-label="Update available"><i class="upd-dot"></i></span>` : "");
 
-  /* Checks if a day has gone by; after one that failed or was cut short, an hour. */
-  async function due() {
+  /* Checks if a day has gone by; after one that failed or was cut short, an hour. `soon`: at once. */
+  async function due(soon) {
     const was = saved(), now = Date.now(), since = (t) => Math.abs(now - t);
-    if (!on() || busy || !lists() || since(was.at) < DAY || since(was.tried) < HOUR) return;
+    if (!on() || busy || !lists() || (!soon && (since(was.at) < DAY || since(was.tried) < HOUR))) return;
     busy = true;
     keep({ ...was, tried: now }); // Another tab needn't.
     try {
@@ -41,15 +42,15 @@ const RubedoUpdates = ({ look, lists, store, stored, say }) => {
         try {
           const digest = (await look(name)).Descriptor.digest;
           if (digests(name)?.includes(digest) === false) news.push([name, digest]);
-        } catch { failed.push(name); }
+        } catch (e) { failed.push([name, e.status === 401 || e.status === 403 ? SIGN_IN : String(e.message || e)]); }
       }
       if (!on()) return;
       const known = new Set(was.found.map(String)), none = names.length > 0 && failed.length === names.length;
       // An image that couldn't be asked about is as it was.
-      news.push(...was.found.filter(([name]) => failed.includes(name)));
+      news.push(...was.found.filter(([name]) => failed.some((f) => f[0] === name)));
       keep({ at: none ? was.at : Date.now(), tried: now, found: news, failed });
       const unsaid = news.filter((f) => !known.has(String(f)));
-      if (unsaid.length) say("ok", `${unsaid.length === 1 ? "1 image has an update" : `${unsaid.length} images have updates`}: ${unsaid.map(([name]) => name).join(", ")}`);
+      if (unsaid.length) say("ok", `${count(unsaid.length)}: ${unsaid.map(([name]) => name).join(", ")}`);
     } finally { busy = false; render(); }
   }
 
@@ -60,16 +61,29 @@ const RubedoUpdates = ({ look, lists, store, stored, say }) => {
   }
   document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-imageupdates]"); if (b) turn(b.dataset.imageupdates === "1"); });
 
+  /* Signed in to a registry that refused: asked again. */
+  const signedIn = (its) => { if (saved().failed.some(([name, why]) => why === SIGN_IN && its(hostOf(split(name)[0])))) due(true); };
+
+  /* What couldn't be checked, by why. */
+  function troubles(failed) {
+    const by = new Map();
+    for (const [name, why] of failed) { const k = why === SIGN_IN ? `${SIGN_IN} ${hostOf(split(name)[0])}` : why; by.set(k, [...(by.get(k) || []), name]); }
+    return [...by].map(([k, names]) => {
+      const list = names.map((n) => `<span class="mono">${esc(n)}</span>`).join(", ");
+      return k.startsWith(`${SIGN_IN} `) ? `${esc(hostOf(split(names[0])[0]))} refused ${list}: if it's private, <button class="link" data-stab="registries">sign in under Registries</button>.` : `Couldn't check ${list}: ${esc(k)}`;
+    });
+  }
+
   /* Its place in Settings → General. */
   function pref() {
-    const { at, failed } = saved(), now = behind(), said = [];
+    const { at, failed } = saved(), now = [...found.keys()].filter(waits).length, said = [];
     if (on()) {
       if (busy) said.push("Checking…");
-      else if (at) said.push(`Checked ${esc(ago(at / 1000))}: ${now.length ? `newer ${now.map((n) => `<span class="mono">${esc(n)}</span>`).join(", ")}` : "nothing newer"}.`);
-      if (!busy && failed.length) said.push(`Couldn't check ${failed.map((n) => `<span class="mono">${esc(n)}</span>`).join(", ")}.`);
+      else if (at) said.push(`Checked ${esc(ago(at / 1000))}: ${now ? count(now) : "nothing newer"}.`);
+      if (!busy) said.push(...troubles(failed.filter(Array.isArray))); // Once names alone.
     }
-    return `<div class="pref"><span class="t">Check for image updates</span><span class="d">Once a day while Rubedo is open, ask the registries if your containers' image tags have changed. A blue dot marks containers with a newer image. Nothing is pulled.${said.length ? `<br>${said.join(" ")}` : ""}</span>
+    return `<div class="pref"><span class="t">Check for image updates</span><span class="d">Once a day while Rubedo is open, ask the registries if your containers' image tags have changed. A blue dot marks containers with a newer image. Nothing is pulled.${said.length ? `<br>${said.join("<br>")}` : ""}</span>
       ${offOn("data-imageupdates", on(), "Check for image updates")}</div>`;
   }
-  return { due, pref, dot };
+  return { due, signedIn, pref, dot };
 };

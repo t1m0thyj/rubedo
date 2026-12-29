@@ -644,7 +644,8 @@ done`;
   /* Kept in this tab only: a password belongs in no shared or lasting place. */
   const logins = stored(sessionStorage, LOGINS);
   const HUB_API = "https://index.docker.io/v1/";
-  const isHub = (s) => !s || /^(https?:\/\/)?(index\.|registry-1\.)?docker\.io(\/|$)/.test(s);
+  // HUB is what the page's hostOf() calls it.
+  const isHub = (s) => !s || s === HUB || /^(https?:\/\/)?(index\.|registry-1\.)?docker\.io(\/|$)/.test(s);
   const b64url = (o) => b64(new TextEncoder().encode(JSON.stringify(o))).replace(/\+/g, "-").replace(/\//g, "_");
   function authFor(server) {
     const l = logins[isHub(server) ? "docker.io" : server];
@@ -661,6 +662,7 @@ done`;
       logins[server] = value;
       store(sessionStorage, LOGINS, logins);
       emit("login", { server: name, username: value.username, store: "this browser tab" });
+      updates.signedIn((host) => (isHub(host) ? "docker.io" : host) === server);
     } catch (e) { emit("login", { server: name, error: text(e) }); }
     loginList();
   }
