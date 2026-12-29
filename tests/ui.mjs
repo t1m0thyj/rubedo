@@ -14,7 +14,7 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { COMPOSE_FILE, digest, Docker } from "./docker.mjs";
+import { COMPOSE_FILE, digest, Docker, SELF } from "./docker.mjs";
 
 const WAIT = 15000;
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url))), exe = process.platform === "win32" ? ".exe" : "";
@@ -214,6 +214,28 @@ const tests = {
     await until("a check that fails", async () => (await state()).failed.length === 4);
     await status("toomanyrequests: slow down");
     assert.ok(Date.now() - (await state()).at > 24 * HOUR, "tried again in an hour, not a day");
+  },
+
+  async "docker login's sign-ins are used, and left alone"({ open }) {
+    // As in a container of its own, with Docker's folder mounted.
+    const page = await open("#/settings/general", `{ const f = fetch; window.fetch = async (u, o) => { const r = await f(u, o); if (!String(u).endsWith("/api/host")) return r; const v = await r.json(); v.docker.container = "${SELF}"; return Response.json(v); }; }`);
+    const settings = (tab, t) => page.click(`button[data-stab="${tab}"]`).then(() => page.shows(t, ".settings-body"));
+    const HUB = "https://index.docker.io/v1/", auth = Buffer.from("me:a:b").toString("base64");
+    await page.click('[data-imageupdates="1"]');
+    await page.shows("refused ghcr.io/x/app:1: if it's private", ".settings-body");
+
+    docker.login = { auths: { [HUB]: { auth }, [`${HUB}access-token`]: { auth: Buffer.from("no:no").toString("base64") }, "ghcr.io": { auth }, "quay.io": {} } };
+    await settings("registries", "Signed in as me · in config.json"); // Read anew.
+    assert.deepEqual(await page.run(() => ui.logins.items.map((i) => i.server)), [HUB, "ghcr.io"]);
+    await settings("general", "Checked just now");
+    await page.until("the private image to be asked about again", () => !document.querySelector(".settings-body").textContent.includes("refused"));
+    await page.run(() => send("pull", { name: "redis:8" }));
+    await until("a pull with it", () => docker.pulledAs?.password === "a:b" && docker.pulledAs.username === "me" && docker.pulledAs.serveraddress === HUB);
+
+    await settings("registries", "ghcr.io");
+    await page.click('[data-logout="ghcr.io"]');
+    await page.shows("docker logout ghcr.io", "body");
+    await page.until("it still there", () => document.querySelector('[data-logout="ghcr.io"]:not(:disabled)'));
   },
 };
 

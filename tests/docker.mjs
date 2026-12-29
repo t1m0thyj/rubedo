@@ -7,6 +7,8 @@ import http2 from "node:http2";
 export const digest = (c) => "sha256:" + c.repeat(64);
 export const COMPOSE_FILE = "services:\n  web:\n    image: nginx:latest\n  db:\n    image: postgres:17\n";
 const P = "com.docker.compose.", DIR = "/srv/shop";
+// The container Rubedo runs in, for a test that has it in one.
+export const SELF = "9".repeat(64);
 
 /* ---- Tar, Docker's log frames, Protocol Buffers ---- */
 
@@ -69,6 +71,7 @@ export class Docker {
     this.registry = { "nginx:latest": digest("b"), "postgres:17": digest("c"), "ghcr.io/x/app:1": digest("d") }; // What each tag is there.
     this.private = new Set(["ghcr.io/x/app:1"]); // For those signed in.
     this.pulledAs = null;
+    this.login = null;   // The config.json of docker login, in the container Rubedo runs in: see SELF.
     const make = (n, name, Image, ImageID, more = {}) => ({ Id: n.repeat(64), Names: [`/${name}`], Image, ImageID, State: "running", Status: "Up 2 hours", Created: 1767000000, Command: "run", Ports: [], Labels: {}, Mounts: [], NetworkSettings: { Networks: { bridge: {} } }, HostConfig: { NetworkMode: "bridge" }, ...more });
     const shop = (service, image) => ({ Labels: {
       [`${P}project`]: "shop", [`${P}service`]: service, [`${P}oneoff`]: "False", [`${P}config-hash`]: `hash-${service}`, [`${P}image`]: image, [`${P}version`]: "5.8.1",
@@ -155,6 +158,8 @@ export class Docker {
     if (m?.[1] === "images" && m[3] === "json") return say({ Id: this.images.find((i) => i.Id === m[2])?.Id || digest("0"), RepoTags: [], RepoDigests: [], Created: "2026-01-01T00:00:00Z", Config: { Env: [] }, RootFS: { Layers: [] } });
     if (m?.[1] === "containers") {
       const [, , id, what] = m, c = this.containers.find((x) => x.Id === id), h = this.helpers.find((x) => x.id === id);
+      if (id === SELF && what === "json") return say({ Id: SELF, Config: { Labels: {} }, Mounts: [{ Source: "/home/me/.docker", Destination: "/root/.docker", RW: false }] });
+      if (id === SELF && what === "archive" && url.searchParams.get("path") === "/root/.docker/config.json") return this.login ? r.end(tar("config.json", Buffer.from(JSON.stringify(this.login)))) : say({ message: "Could not find the file" }, 404);
       if (c && what === "json") return say(this.#inspect(c));
       if (c && (what === "start" || what === "stop")) {
         Object.assign(c, what === "start" ? { State: "running", Status: "Up 1 second" } : { State: "exited", Status: "Exited (0) 1 second ago" });

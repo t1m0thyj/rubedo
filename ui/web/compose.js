@@ -524,11 +524,19 @@ up
     } catch (e) { emit("composevars", { name, error: elsewhere(e, p) || text(e) }); }
   }
 
+  /* What `docker login` keeps, if its folder is mounted where Docker's command would have it here. */
+  const CONFIG = "/root/.docker/config.json";
+  async function signIns() {
+    await look();
+    if (!own.mounts.some((m) => CONFIG === m.in || CONFIG.startsWith(`${m.in}/`))) return {};
+    return JSON.parse(new TextDecoder().decode((await read(null, CONFIG)).bytes)).auths || {};
+  }
+
   /* Leftovers of a page that closed halfway. */
   async function tidy() {
     chosen = ""; // Another Rubedo may have taken this one's place.
     for (const c of await get(`/containers/json?all=1&filters=${enc(JSON.stringify({ label: [HELPER] }))}`)) if (c.State !== "running" && Date.now() / 1000 - c.Created > 60) call("DELETE", `/containers/${c.Id}?v=1`).catch(() => {});
   }
 
-  return { HELPER, tidy, once, act, scan, look, hostPath, stacks: () => stacks, commands: { composefile: file, composeplan: plan, composeapply: apply, composecancel: cancel, composerestore: restore, composevars: vars } };
+  return { HELPER, tidy, signIns, once, act, scan, look, hostPath, stacks: () => stacks, commands: { composefile: file, composeplan: plan, composeapply: apply, composecancel: cancel, composerestore: restore, composevars: vars } };
 };

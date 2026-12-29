@@ -3,11 +3,12 @@
    for now, without a pull; an image without that digest is behind. What was
    found is kept in this browser: a dot marks it, and a message says it once. */
 "use strict";
-const RubedoUpdates = ({ look, lists, store, stored, say }) => {
+const RubedoUpdates = ({ look, lists, store, stored, say, signed }) => {
   const KEY = "rubedo.updates", HOUR = 3600e3, DAY = 24 * HOUR;
   const on = () => prefs.imageUpdates === true; // The page's, as are split, isBuildWorker, hostOf, setPref, render, offOn, esc and ago.
-  // {at: when the last check ended, tried: when it began, found: [[name, digest]], failed: [[name, why]]}; why is SIGN_IN or the error
-  const SIGN_IN = "sign in";
+  // {at: when the last check ended, tried: when it began, found: [[name, digest]], failed: [[name, why]]}; why is SIGN_IN, REFUSED (signed in, and still not let in) or the error
+  const SIGN_IN = "sign in", REFUSED = "refused";
+  const host = (name) => hostOf(split(name)[0]);
   const saved = () => ({ at: 0, tried: 0, found: [], failed: [], ...stored(localStorage, KEY) });
   let busy = false, found = new Map(saved().found); // Read for every row, so not from storage each time.
   const keep = (s) => { store(localStorage, KEY, s); found = new Map(s.found); };
@@ -42,7 +43,7 @@ const RubedoUpdates = ({ look, lists, store, stored, say }) => {
         try {
           const digest = (await look(name)).Descriptor.digest;
           if (digests(name)?.includes(digest) === false) news.push([name, digest]);
-        } catch (e) { failed.push([name, e.status === 401 || e.status === 403 ? SIGN_IN : String(e.message || e)]); }
+        } catch (e) { failed.push([name, e.status === 401 || e.status === 403 ? (signed(host(name)) ? REFUSED : SIGN_IN) : String(e.message || e)]); }
       }
       if (!on()) return;
       const known = new Set(was.found.map(String)), none = names.length > 0 && failed.length === names.length;
@@ -61,16 +62,19 @@ const RubedoUpdates = ({ look, lists, store, stored, say }) => {
   }
   document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-imageupdates]"); if (b) turn(b.dataset.imageupdates === "1"); });
 
-  /* Signed in to a registry that refused: asked again. */
-  const signedIn = (its) => { if (saved().failed.some(([name, why]) => why === SIGN_IN && its(hostOf(split(name)[0])))) due(true); };
+  /* Signed in to a registry that refused: asked again. `anew`: also if it refused an earlier sign-in. */
+  const signedIn = (its, anew) => { if (saved().failed.some(([name, why]) => (why === SIGN_IN || (anew && why === REFUSED)) && its(host(name)))) due(true); };
 
   /* What couldn't be checked, by why. */
   function troubles(failed) {
     const by = new Map();
-    for (const [name, why] of failed) { const k = why === SIGN_IN ? `${SIGN_IN} ${hostOf(split(name)[0])}` : why; by.set(k, [...(by.get(k) || []), name]); }
+    for (const [name, why] of failed) { const k = why === SIGN_IN || why === REFUSED ? `${why} ${host(name)}` : why; by.set(k, [...(by.get(k) || []), name]); }
     return [...by].map(([k, names]) => {
+      const link = (t) => `<button class="link" data-stab="registries">${t} under Registries</button>.`;
       const list = names.map((n) => `<span class="mono">${esc(n)}</span>`).join(", ");
-      return k.startsWith(`${SIGN_IN} `) ? `${esc(hostOf(split(names[0])[0]))} refused ${list}: if it's private, <button class="link" data-stab="registries">sign in under Registries</button>.` : `Couldn't check ${list}: ${esc(k)}`;
+      if (k === `${SIGN_IN} ${host(names[0])}`) return `${esc(host(names[0]))} refused ${list}: if it's private, ${link("sign in")}`;
+      if (k === `${REFUSED} ${host(names[0])}`) return `${esc(host(names[0]))} refused ${list}, though you're signed in: ${link("see the sign-in")}`;
+      return `Couldn't check ${list}: ${esc(k)}`;
     });
   }
 

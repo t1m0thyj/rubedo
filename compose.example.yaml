@@ -16,6 +16,8 @@ services:
       # Arcane, started them, put the path it has in its own container on the right:
       #   /opt/stacks:/app/data/projects
       # - /opt/stacks:/opt/stacks
+      # Your docker login sign-ins, for private images. Run docker login first.
+      # - ~/.docker:/root/.docker:ro
     environment:
       # Whoever can open the page is root on this machine, so it needs a password.
       RUBEDO_AUTH: ${RUBEDO_AUTH:?put RUBEDO_AUTH=user:password in .env}

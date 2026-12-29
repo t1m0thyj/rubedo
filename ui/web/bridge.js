@@ -218,7 +218,7 @@ const Rubedo = (() => {
     await relist();
     about();
     countBuilds();
-    updates.due();
+    loginList().then(() => updates.due()); // For private images, it needs them.
     projectFiles.tidy().catch(() => {});
   }
   /* Changes as they happen, instead of asking every few seconds. */
@@ -641,35 +641,61 @@ done`;
 
   /* ---- Images ---- */
 
-  /* Kept in this tab only: a password belongs in no shared or lasting place. */
+  /* Kept in this tab only: a password belongs in no shared or lasting place.
+     Those of `docker login` on the host stay in its own file, and are only read. */
   const logins = stored(sessionStorage, LOGINS);
+  let dockers = {};
+  const signedIn = () => ({ ...dockers, ...logins });
   const HUB_API = "https://index.docker.io/v1/";
   // HUB is what the page's hostOf() calls it.
   const isHub = (s) => !s || s === HUB || /^(https?:\/\/)?(index\.|registry-1\.)?docker\.io(\/|$)/.test(s);
+  const keyOf = (s) => (isHub(s) ? "docker.io" : s);
   const b64url = (o) => b64(new TextEncoder().encode(JSON.stringify(o))).replace(/\+/g, "-").replace(/\//g, "_");
   function authFor(server) {
-    const l = logins[isHub(server) ? "docker.io" : server];
-    return l ? b64url({ username: l.username, password: l.secret, serveraddress: isHub(server) ? HUB_API : server }) : undefined;
+    const l = signedIn()[keyOf(server)];
+    return l ? b64url({ ...(l.token ? { identitytoken: l.token } : { username: l.username, password: l.secret }), serveraddress: isHub(server) ? HUB_API : server }) : undefined;
+  }
+  async function readDockers() {
+    try {
+      if (!("container" in place)) place = (await get("/api/host")).docker; // Not asked yet.
+      const now = {};
+      for (const [at, { auth, identitytoken: token }] of Object.entries(await projectFiles.signIns())) {
+        // Empty if a keychain has it; and Docker Hub's has two more, for Docker's command alone.
+        if (!auth || /\/(access|refresh)-token$/.test(at)) continue;
+        const [username, ...secret] = new TextDecoder().decode(unb64(auth)).split(":");
+        now[keyOf(at.toLowerCase().replace(/^https?:\/\//, "").split("/")[0])] = { username, secret: secret.join(":"), token, docker: true };
+      }
+      dockers = now;
+    } catch (e) {
+      if (e.status === 404) dockers = {}; // Never signed in.
+      else if (!(e instanceof ApiError)) say("error", `Couldn't read docker login's sign-ins: ${text(e)}`);
+    }
+    updates.signedIn((host) => keyOf(host) in dockers);
   }
   async function loginList() {
-    const b = await brands();
-    emit("logins", { items: Object.entries(logins).map(([server, l]) => ({ server, username: l.username, via: "this browser tab", icon: isHub(server) ? own(b.brands, "docker") || null : null })), store: "this browser tab", stores: {} });
+    const [b] = await Promise.all([brands(), readDockers()]);
+    emit("logins", { items: Object.entries(signedIn()).map(([server, l]) => ({ server: isHub(server) ? HUB_API : server, username: l.username, via: l.docker ? "config.json" : "this browser tab", icon: isHub(server) ? own(b.brands, "docker") || null : null })), store: "this browser tab", stores: {} });
   }
   async function login({ name, value }) {
-    const server = isHub(name) ? "docker.io" : name;
+    const server = keyOf(name);
     try {
       await post("/auth", { username: value.username, password: value.secret, serveraddress: isHub(name) ? HUB_API : name });
       logins[server] = value;
       store(sessionStorage, LOGINS, logins);
       emit("login", { server: name, username: value.username, store: "this browser tab" });
-      updates.signedIn((host) => (isHub(host) ? "docker.io" : host) === server);
+      updates.signedIn((host) => keyOf(host) === server, true);
     } catch (e) { emit("login", { server: name, error: text(e) }); }
+    loginList();
+  }
+  function logout({ name }) {
+    const server = keyOf(name);
+    if (logins[server]) { delete logins[server]; store(sessionStorage, LOGINS, logins); } else if (dockers[server]) say("error", `This sign-in is from docker login. To end it, run on the Docker host: docker logout${isHub(server) ? "" : ` ${server}`}`);
     loginList();
   }
 
   // The registry's own answer for a tag, by way of the engine: updates.js.
   const updates = RubedoUpdates({
-    lists: () => last, store, stored, say,
+    lists: () => last, store, stored, say, signed: (host) => !!signedIn()[keyOf(host)],
     async look(name) {
       const auth = authFor(hostOf(split(name)[0]));
       return (await call("GET", `/distribution/${name}/json`, undefined, { headers: auth ? { "X-Registry-Auth": auth } : {}, signal: AbortSignal.timeout(60000) })).json();
@@ -903,7 +929,7 @@ done`;
 
   // The projects' files: compose.js.
   const projectFiles = RubedoCompose({ call, get, post, stream, exec, demux, jsonLines, openFile, emit, enc, sleep, text, plain, tail, relist, last: () => last, place: () => place, auth: authFor,
-    auths: () => Object.fromEntries(Object.entries(logins).map(([s, l]) => [isHub(s) ? HUB_API : s, { auth: b64(new TextEncoder().encode(`${l.username}:${l.secret}`)) }])) });
+    auths: () => Object.fromEntries(Object.entries(signedIn()).map(([s, l]) => [isHub(s) ? HUB_API : s, { auth: b64(new TextEncoder().encode(`${l.username}:${l.secret}`)), identitytoken: l.token }])) });
 
   /* ---- The commands ---- */
 
@@ -926,8 +952,7 @@ done`;
     cancelpull: ({ name }) => pulls.get(name)?.(),
     needs,
     imagelayers: layers, hubsearch, hubtags,
-    logins: loginList, login,
-    logout({ name }) { delete logins[isHub(name) ? "docker.io" : name]; store(sessionStorage, LOGINS, logins); loginList(); },
+    logins: loginList, login, logout,
     volumesizes, diskusage, storageprune,
     storage: () => emit("storage", { state: "ok" }),
     rmvol: ({ name }) => remove(`/volumes/${enc(name)}`),

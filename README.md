@@ -58,6 +58,21 @@ To run it as another user, give it the socket's group: `--user 65534
 Requests other websites make are refused, by `Origin`, `Sec-Fetch-Site` and
 `Host`, so a page you visit can't reach Docker through your browser.
 
+## Private registries
+
+Sign in under Settings → Registries, for that browser tab. To stay signed in,
+run `docker login` on the Docker host, then mount its folder in Rubedo's
+container, read-only:
+
+```sh
+-v ~/.docker:/root/.docker:ro
+```
+
+Rubedo then pulls, checks for updates and applies compose files with those
+sign-ins, and never changes them. The page gets them to do so, so whoever can
+open it can read them: use an access token that can only read images. Passwords
+that Docker keeps in a keychain, as Docker Desktop does, aren't in the folder.
+
 ## Compose files
 
 A project's page shows its compose file and `.env`, checks edits as you type,
@@ -126,15 +141,16 @@ To add a project, make its folder and file there.
 - **GPU** tags also mark containers given `/dev/dri`, `/dev/kfd` or `/dev/nvidia*`,
   not only those started with `--gpus`.
 - **Terminal** tabs open in containers, not on the host.
-- **Registry sign-ins** stay in the browser tab and are forgotten with it.
+- **Registry sign-ins** stay in the browser tab and are forgotten with it, unless
+  they are [Docker's own](#private-registries).
 - **Image updates**: Settings → General can check once a day, while Rubedo is
   open, whether the tags your containers use have changed in their registries.
   Off by default. A message says so once, and a blue dot on a container's icon
   marks a waiting update; Kiri's mark there, for a container with an address, is
   gone.
   It pulls nothing and doesn't look for newer tags. A check may count towards
-  Docker Hub's pull limit; private images need a sign-in in that tab, and
-  Settings says so.
+  Docker Hub's pull limit; private images need a
+  [sign-in](#private-registries), and Settings says so.
 - **Docker Hub** search and its list of an image's tags work. For other
   registries, type the tag.
 - Layer sizes are Docker's: on disk, not compressed.
