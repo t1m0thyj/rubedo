@@ -873,22 +873,13 @@ done`;
     lines.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0));
     emit("composelogs", { name, lines });
   }
-  /* Services in the order they need each other; a loop's rest as they come. */
-  function inOrder(cs) {
-    const left = [...cs], out = [], svc = (c) => c.Labels[`${P}service`];
-    while (left.length) {
-      const waiting = new Set(left.map(svc)), i = left.findIndex((c) => !needsOf(c).some((d) => d !== svc(c) && waiting.has(d)));
-      out.push(...left.splice(Math.max(0, i), 1));
-    }
-    return out;
-  }
   async function composeaction({ name, value }) {
-    const action = value?.action, cs = inOrder(members(name));
+    const action = value?.action, cs = members(name), up = (c) => ["running", "paused", "restarting"].includes(c.State);
     try {
-      if (action === "stop" || action === "restart" || action === "remove") for (const c of [...cs].reverse()) if (["running", "paused", "restarting"].includes(c.State)) await call("POST", `/containers/${c.Id}/stop`);
-      if (action === "start" || action === "restart") for (const c of cs) await call("POST", `/containers/${c.Id}/start`);
-      if (action === "remove") {
-        // As docker compose down: containers and the project's networks, not its volumes.
+      // Compose passes over containers without these labels, as another tool may make them.
+      if (cs.every((c) => ["service", "config-hash", "oneoff"].every((l) => c.Labels[P + l]))) await projectFiles.act(name, action);
+      else if (action !== "remove") await Promise.all(cs.filter((c) => (action === "start" ? !up(c) : up(c))).map((c) => call("POST", `/containers/${c.Id}/${action}`)));
+      else {
         for (const c of cs) await call("DELETE", `/containers/${c.Id}?force=1`);
         for (const n of last.networks.filter((x) => x.Labels?.[`${P}project`] === name)) await call("DELETE", `/networks/${n.Id}`);
       }

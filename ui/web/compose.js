@@ -366,6 +366,15 @@ cat ${IN}/out; echo; echo @@; ${c} config --hash '*' 2>/dev/null; echo @@; ${c} 
     return { svc: svcs.length || !/^\s*Service/.test(line) ? svcs : [m[1]], state: st, as: m[2] };
   }
 
+  /* Follows a helper's output until it ends, and gives its state. The stream
+     can break off first, as when it makes or starts Rubedo itself again. */
+  async function follow(id, take) {
+    await stream(`/containers/${id}/logs?follow=1&stdout=1&stderr=1`, take).done.catch(() => {});
+    for (let heard = Date.now(); ; await sleep(1000)) {
+      try { const { State } = await get(`/containers/${id}/json`); if (!State.Running) return State; heard = Date.now(); } catch (e) { if (e.status === 404 || Date.now() - heard > 120000) throw e; }
+    }
+  }
+
   let running = null; // The Apply under way.
   async function pullHelper(me = {}) {
     const [from, tag] = split(image());
@@ -438,15 +447,10 @@ up
       });
       await call("POST", `/containers/${id}/start`);
       me.stop = () => call("POST", `/containers/${id}/stop?t=10`).catch(() => {});
-      await stream(`/containers/${id}/logs?follow=1&stdout=1&stderr=1`, take).done.catch(() => {});
-      // The stream can break off first, as when this file is Rubedo's own.
-      let st;
-      for (const t = Date.now(); ; await sleep(1000)) {
-        try { st = (await get(`/containers/${id}/json`)).State; if (!st.Running) break; } catch (e) { if (e.status === 404 || Date.now() - t > 120000) throw e; }
-      }
+      const st = await follow(id, take);
       if (!saved) saved = /^@saved$/m.test(await tail(id, 1000).catch(() => ""));
       const code = st.ExitCode;
-      if (saved) { seen.set(hash(draft), draft); latest.delete(name); if (code) before.set(name, base); else before.delete(name); }
+      if (saved) { seen.set(hash(draft), draft); latest.delete(name); if (!code) before.delete(name); else if (hash(draft) !== hash(base)) before.set(name, base); } // The same file again: what was before it stays.
       await relist();
       if (me.cancelled) end({ cancelled: true, saved, changed: [...touched], hash: saved ? hash(draft) : value.base });
       else if (code === 0) {
@@ -464,6 +468,24 @@ up
       running = null; scanned = 0;
       if (id) call("DELETE", `/containers/${id}?force=1&v=1`).catch(() => {});
     }
+  }
+  /* Start all, Stop all, Restart all and Remove, by Compose itself: from the
+     labels alone, so the file isn't needed, and in a container, so it goes on
+     if this page closes or Rubedo is in the project. Restart isn't Compose's
+     own, which doesn't wait for what depends_on says to. */
+  const ACTIONS = { start: "c start", stop: "c stop", restart: "c stop; s=$?; c start && exit $s", remove: "c down --remove-orphans" };
+  async function act(name, action) {
+    if (!ACTIONS[action]) throw new Error("No such action");
+    if (running?.name === name) throw new Error("it's being applied");
+    if (!await have()) { emit("notice", { kind: "ok", text: `Downloading ${image()}, which has docker compose…` }); await pullHelper(); }
+    const id = await helper({ dir: "/", files: [], envs: [] }, "apply", ["-c", `${DC}\nc() { dc --ansi never --progress plain -p ${shq(name)} "$@"; }\n${ACTIONS[action]}`], { NetworkMode: "none" });
+    try {
+      let out = "";
+      const td = new TextDecoder();
+      await call("POST", `/containers/${id}/start`);
+      const { ExitCode } = await follow(id, demux((_, b) => { out += td.decode(b, { stream: true }); }));
+      if (ExitCode) throw new Error(plain(out).trim().split("\n").pop() || `docker compose ended with ${ExitCode}`);
+    } finally { call("DELETE", `/containers/${id}?v=1`).catch(() => {}); } // Not by force: one still at work goes on, and tidy() has it later.
   }
   function cancel() { if (running) { running.cancelled = true; running.stop?.(); } }
   /* Puts back the file an Apply saved and couldn't bring up. */
@@ -508,5 +530,5 @@ up
     for (const c of await get(`/containers/json?all=1&filters=${enc(JSON.stringify({ label: [HELPER] }))}`)) if (c.State !== "running" && Date.now() / 1000 - c.Created > 60) call("DELETE", `/containers/${c.Id}?v=1`).catch(() => {});
   }
 
-  return { HELPER, tidy, once, scan, look, hostPath, stacks: () => stacks, commands: { composefile: file, composeplan: plan, composeapply: apply, composecancel: cancel, composerestore: restore, composevars: vars } };
+  return { HELPER, tidy, once, act, scan, look, hostPath, stacks: () => stacks, commands: { composefile: file, composeplan: plan, composeapply: apply, composecancel: cancel, composerestore: restore, composevars: vars } };
 };

@@ -83,6 +83,9 @@ To add a project, make its folder and file there.
 - **Checking and applying** runs the Compose in Rubedo's own image, in a
   container limited to 64 MB that is gone soon after. Rubedo itself stays within
   its 20 MB.
+- **Start all, Stop all, Restart all and Remove project** run Compose in such a
+  container too, so they wait for what `depends_on` says, such as
+  `service_healthy`, and finish if you close the page or Rubedo is in the project.
 - **Building**: services with `build:` use the engine's classic builder.
 - **Another Compose**: if Compose says your Docker's API version is too old, set
   `RUBEDO_COMPOSE_IMAGE` to an image that matches it, such as `docker:24-cli`.
