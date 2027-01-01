@@ -944,14 +944,12 @@ tr[data-rowopen] .sel, .sel { cursor: text; -webkit-user-select: text; user-sele
 .logbar select { height: 30px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: var(--fs) var(--ui-font); }
 .console .hide { display: none; }
 .console .quiet { color: var(--faint); }
-.term .console { font-size: var(--fs); height: auto; min-height: 0; overflow: visible; border: 0; border-radius: 0; background: none; padding: 0; }
-.term .console:empty { display: none; }
-.term .cmd { color: #F2F0EB; }
-.term .ps1 { color: #8FD3FF; white-space: pre; }
-.term .exit { color: var(--faint); }
-/* One full-height console, as in a terminal: the prompt follows the output and the whole thing scrolls. */
-.term { background: #0A0E12; border: 1px solid var(--line); border-radius: 10px; height: calc(100vh - 260px); min-height: 220px; overflow: auto;
-        padding: 10px 12px; cursor: text; }
+/* Full interactive xterm.js terminal for container and machine detail tabs. */
+.term { position: relative; display: flex; flex-direction: column; background: var(--term-bg); border: 1px solid var(--line); border-radius: 10px; height: calc(100vh - 260px); min-height: 220px; overflow: hidden; padding: 8px 6px 8px 10px; cursor: text; }
+.term .ctx { flex: 1; min-height: 0; min-width: 0; padding: 0; overflow: hidden; zoom: var(--ht-unzoom, 1); }
+.term .ctx .xterm { height: 100%; }
+.term .ctx .xterm-viewport { scrollbar-width: thin; }
+.term .ct-exit { position: absolute; inset-inline-end: 12px; bottom: 12px; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font: var(--fs) var(--ui-font); box-shadow: 0 8px 24px rgba(0, 0, 0, .24); }
 /* Fit detail Logs and Terminal (Containers and Machines, full page and Split pane) cleanly to the remaining height,
    so the scrollbar stays inside the terminal/log box at normal sizes while staying usable (>= 160px) at 760x480. */
 :is(#content, #dr-pane):has(> :is(#dbody, #mbody) > :is(.term, .console)) { display: flex; flex-direction: column; overflow: auto; }
@@ -961,10 +959,6 @@ tr[data-rowopen] .sel, .sel { cursor: text; -webkit-user-select: text; user-sele
 :is(#content, #dr-pane) > :is(#dbody, #mbody):has(> :is(.term, .console)) { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; overflow: visible; }
 :is(#content, #dr-pane) > :is(#dbody, #mbody) > :not(.term, .console) { flex-shrink: 0; }
 :is(#content, #dr-pane) > :is(#dbody, #mbody) > :is(.term, .console) { flex: 1 0 160px; height: auto; min-height: 160px; }
-.term form { display: flex; align-items: center; gap: 8px; }
-.term form { gap: 0; }
-.term form span { color: #8FD3FF; font: var(--fs)/1.55 var(--mono-font); white-space: pre; }
-.term input { flex: 1; background: none; border: 0; outline: none; padding: 0; color: #F2F0EB; font: var(--fs)/1.55 var(--mono-font); }
 .crumbs { display: flex; flex-wrap: wrap; gap: 2px; font: var(--fs-mono) var(--mono-font); }
 .crumbs button { border: 0; background: none; color: var(--blue-light); font: inherit; padding: 2px 3px; cursor: pointer; border-radius: 4px; }
 .crumbs button:hover { background: var(--raised); }
@@ -1713,7 +1707,8 @@ button.st-chip { cursor: pointer; } button.st-chip:hover { border-color: color-m
 .toast.ok .yard .tick { background: var(--moss); }
 .toast.error .yard .tick { background: var(--red); animation-delay: .55s; }
 .toast.ok .yard .tick svg, .toast.error .yard .tick svg { width: 10px; height: 10px; }
-.toast.ok .txt, .toast.error .txt { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.toast.ok .txt, .toast.error .txt { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; padding-inline-end: 18px; }
+.tcode { font-family: var(--mono-font); font-size: var(--fs-mono); padding: 1px 4px; border-radius: 4px; background: var(--raised); word-break: break-word; }
 .toast.ok .life, .toast.error .life { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; opacity: .6; transform-origin: left; animation: life var(--life, 3.5s) linear forwards; }
 .toast.ok .life { background: var(--moss); }
 .toast.error .life { background: var(--red); }
@@ -2745,6 +2740,7 @@ body.beat { --beat: ring 1.6s ease-out; }
 .dt-head .ic { grid-row: 1 / span 2; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--red-text); background: color-mix(in srgb, var(--red) 14%, transparent); }
 .dt-head .ic svg { width: 18px; height: 18px; fill: currentColor; }
 .dt-head h3 { font-size: var(--fs-head); }
+.dt-head p { user-select: text; -webkit-user-select: text; max-height: 45vh; overflow-y: auto; line-height: 1.5; overflow-wrap: anywhere; }
 .dt-head .close { position: absolute; top: 12px; inset-inline-end: 12px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: none; border: 0; cursor: pointer; }
 .dt-head .close:hover { background: var(--row-hover); color: var(--text); }
 .dt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 20px; font-size: var(--fs); color: var(--muted); border-bottom: 1px solid var(--line); }
@@ -3091,6 +3087,7 @@ tr.usb-more > td { padding: 0; background: var(--panel); }
 .nm-r>.t small:empty{display:none}
 .nm-r>.t small.bad{color:var(--red-text)}
 .nm-r>.t small.warn{color:var(--sun-text)}
+.nm-r>.t small.live{color:var(--moss-text)}
 .nm-c{flex:none;width:262px;display:flex;align-items:center;justify-content:flex-end;gap:6px;position:relative}
 .dialog.nm .nm-c input.field,.dialog.nm .nm-c select{width:100%!important;max-width:none!important;min-width:0;height:30px;border:1px solid color-mix(in srgb,var(--line) 85%,transparent);border-radius:7px;background-color:var(--raised);color:var(--text);font:var(--fs) var(--ui-font);padding:0 10px}
 [data-theme="light"] .dialog.nm .nm-c input.field,[data-theme="light"] .dialog.nm .nm-c select{background-color:var(--bg)}
@@ -3123,6 +3120,11 @@ tr.usb-more > td { padding: 0; background: var(--panel); }
 .dialog.nm .nm-u .ssb .lchev{width:10px;height:10px}
 .sspop:has([aria-label="Memory unit"]){min-width:78px}
 .nm-path{flex:1;min-width:0;height:30px;line-height:28px;padding:0 10px;border:1px solid transparent;border-radius:7px;background:color-mix(in srgb,var(--raised) 55%,transparent);color:var(--text);font-size:var(--fs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+.nm-mounts{display:flex;flex-direction:column;gap:6px;padding:0 0 8px}
+.nm-mrow{display:flex;align-items:center;gap:6px;min-width:0}
+.nm-mrow .nm-path{flex:1.1}
+.nm-mtgt{flex:1;min-width:90px;height:30px;font-family:var(--mono);font-size:var(--fs-small)}
+.nm-mro{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-small);color:var(--muted);white-space:nowrap;cursor:pointer}
 [data-theme="light"] .nm-path{background:var(--bg)}
 .nm-sw{appearance:none;-webkit-appearance:none;width:32px;height:18px;border-radius:9px;background:color-mix(in srgb,var(--faint) 52%,var(--raised));position:relative;cursor:pointer;margin:0}
 [data-theme="light"] .nm-sw{background:color-mix(in srgb,var(--faint) 72%,var(--line))}
@@ -3131,6 +3133,54 @@ tr.usb-more > td { padding: 0; background: var(--panel); }
 .nm-sw:checked::after{inset-inline-start:16px}
 .nm-sw:disabled{opacity:.44;cursor:default}
 .nm-sw:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.nm-adv{margin-top:6px;border-top:1px solid color-mix(in srgb,var(--line) 58%,transparent);padding-top:6px}
+.nm-adv-h{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px;padding:4px 0;cursor:pointer;user-select:none;-webkit-user-select:none;color:var(--muted);font-size:var(--fs);font-weight:500;border-radius:6px}
+.nm-adv-h::-webkit-details-marker{display:none}
+.nm-adv-h:hover{color:var(--text)}
+.nm-adv-h:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.nm-adv-t{display:inline-flex;align-items:center;gap:6px}
+.nm-adv-chev{width:14px;height:14px;flex:none;transition:transform .14s ease}
+.nm-adv[open] .nm-adv-chev{transform:rotate(90deg)}
+[dir="rtl"] .nm-adv:not([open]) .nm-adv-chev{transform:scaleX(-1)}
+.nm-adv[open] .nm-adv-h{color:var(--text)}
+.nm-adv-meta{font-size:var(--fs-small);font-weight:500;color:var(--dc-fg,var(--blue-light));font-variant-numeric:tabular-nums}
+.nm-adv-meta:empty{display:none}
+.nm-adv-body{display:flex;flex-direction:column;gap:3px;padding-top:2px}
+.nm-seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;height:30px;padding:2px;border:1px solid color-mix(in srgb,var(--line) 85%,transparent);border-radius:7px;background:var(--raised);gap:2px}
+[data-theme="light"] .nm-seg{background:var(--bg)}
+.nm-seg button{border:0;border-radius:5px;background:none;color:var(--muted);font:500 var(--fs-small)/1 var(--ui-font);cursor:pointer;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm-seg button:hover{color:var(--text)}
+.nm-seg button[aria-checked="true"]{background:var(--panel);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 0 0 1px color-mix(in srgb,var(--line) 85%,transparent)}
+[data-theme="light"] .nm-seg button[aria-checked="true"]{box-shadow:0 1px 2px rgba(0,0,0,.08),inset 0 0 0 1px color-mix(in srgb,var(--line) 90%,transparent)}
+.nm-seg button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.nm-hmap{margin:2px 0 6px;padding:7px 10px;border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:8px;background:color-mix(in srgb,var(--raised) 55%,transparent);display:flex;flex-direction:column;gap:4px}
+[data-theme="light"] .nm-hmap{background:var(--bg)}
+.nm-hmap.live{border-color:color-mix(in srgb,var(--moss) 42%,var(--line));background:color-mix(in srgb,var(--moss) 7%,var(--panel))}
+.nm-hmap.warn{border-color:color-mix(in srgb,var(--sun) 45%,var(--line));background:color-mix(in srgb,var(--sun) 7%,var(--panel))}
+.nm-hmap-row{display:flex;align-items:center;gap:6px;min-width:0;font-size:var(--fs-small)}
+.nm-hmap-tag{flex:none;padding:1px 5px;border-radius:4px;background:color-mix(in srgb,var(--line) 65%,transparent);color:var(--muted);font:600 var(--fs-small)/1.35 var(--ui-font);letter-spacing:.01em}
+.nm-hmap.live .nm-hmap-tag{background:color-mix(in srgb,var(--moss) 18%,transparent);color:var(--moss-text)}
+.nm-hmap-p{flex:1;min-width:0;font:var(--fs-small)/1.35 var(--mono-font);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+.nm-hmap-arr{flex:none;color:var(--faint);font-size:var(--fs-small)}
+.nm-hmap-g{flex:none;font:var(--fs-small)/1.35 var(--mono-font);color:var(--muted);white-space:nowrap}
+.nm-hmap-note{font-size:var(--fs-small);line-height:1.35;color:var(--muted)}
+.nm-hmap-note .mono{font-size:var(--fs-small);word-break:break-all}
+.nm-hmap-note:empty{display:none}
+.nm-hmap-note.live{color:var(--moss-text)}
+.nm-hmap-note.warn{color:var(--sun-text)}
+.nm-hsub{display:block;margin:-2px 0 4px;font-size:var(--fs-small);line-height:1.35;color:var(--muted)}
+.nm-hsub:empty{display:none}
+.nm-hsub.live{color:var(--moss-text)}
+.nm-hsub.bad{color:var(--red-text)}
+.nm-hsub.warn{color:var(--sun-text)}
+.nm-hmap-row .btn{height:24px;padding:0 9px;font-size:var(--fs-small);flex:none}
+.mprog-card{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--blue) 32%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--blue) 7%,var(--panel))}
+.mprog-top{display:flex;align-items:center;gap:9px;font-size:var(--fs);font-weight:500;color:var(--text)}
+.mprog-top .mprog-pct{margin-inline-start:auto;color:var(--muted);font-size:var(--fs-small);font-variant-numeric:tabular-nums}
+.mprog-bar{height:5px;border-radius:99px;background:color-mix(in srgb,var(--line) 75%,transparent);overflow:hidden;position:relative}
+.mprog-fill{height:100%;border-radius:99px;background:var(--blue);transition:width .2s ease}
+.mprog-fill.indet{width:38%;animation:mprog-slide 1.25s ease-in-out infinite}
+@keyframes mprog-slide{0%{transform:translateX(-110%)}100%{transform:translateX(290%)}}
 .nm-foot-wrap{border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent);background:var(--panel)}
 .nm-cmd{margin:10px 22px 0}
 .nm-cmd[hidden]{display:none}
@@ -3220,6 +3270,10 @@ body.dr-resizing, body.dr-resizing * { cursor: col-resize !important; user-selec
 .sp-act.halt, .sp-act.danger { color: var(--red-text); }
 .sp-act.halt:hover, .sp-act.danger:hover { color: var(--red-text); background: color-mix(in srgb, var(--red) 14%, transparent); }
 .sp-act svg { width: 13px; height: 13px; fill: currentColor; }
+.sp-act.rolling { pointer-events: none; background: transparent; }
+.sp-act.rolling svg { display: none; }
+.sp-act.rolling::after { content: ""; box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--sun) 25%, transparent); border-top-color: var(--sun-text); animation: spin .9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .sp-act.rolling::after { animation-duration: 2s; } }
 .sp-pull { padding: 8px 10px; margin-bottom: 4px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); display: grid; gap: 6px; }
 .sp-pull.bad { border-color: color-mix(in srgb, var(--red) 45%, var(--line)); }
 .sp-pull.warn { border-color: color-mix(in srgb, var(--sun) 45%, var(--line)); }
@@ -3383,7 +3437,7 @@ html[dir="rtl"] .ws-split.mode-table .dr-pane { box-shadow: 8px 0 28px rgba(0, 0
 :root[data-look="g"] .settings .tabs button { border-radius: 10px; }
 :root[data-look="g"] main:has(.settings) .toolbar h2 { font-size: var(--fs-head); }
 :root[data-look="g"] main:has(.settings) { padding-top: 12px; }
-/* the top bar's groups: one glass shape each, with short dividers between the buttons on it */
+/* the top bar's groups: one glass shape each */
 :root[data-look="g"] .strip .lights { grid-column: 1; }
 :root[data-look="g"] #rail-toggle { grid-column: 2; }
 :root[data-look="g"] .strip .gap { grid-column: 3; }
@@ -3400,7 +3454,6 @@ html[dir="rtl"] .ws-split.mode-table .dr-pane { box-shadow: 8px 0 28px rgba(0, 0
 :root[data-look="g"] .gfind:focus-within { outline: 2px solid var(--blue-light); outline-offset: 1px; }
 :root[data-look="g"] :is(#nav-back, #nav-fwd, #strip-settings, #tacct, .strip .sb:has(+ #strip-settings)) { position: relative; z-index: 1; width: 37px; height: 34px; margin: 0; border: 0; border-radius: 99px; background: none; box-shadow: none; color: var(--text); opacity: 1; }
 :root[data-look="g"] :is(#nav-back, #nav-fwd, #strip-settings, #tacct, .strip .sb:has(+ #strip-settings)):hover:not(:disabled) { background: var(--raised); }
-:root[data-look="g"] :is(#nav-fwd, #strip-settings, #tacct)::before { content: ""; position: absolute; inset-inline-start: 0; top: 9px; bottom: 9px; width: 1px; background: color-mix(in srgb, var(--text) 17%, transparent); pointer-events: none; }
 :root[data-look="g"] main:has(.settings) .toolbar { position: absolute; top: -52px; inset-inline-start: 104px; height: 52px; padding: 0; pointer-events: none; }
 :root[data-look="g"] body.rail main:has(.settings) .toolbar { inset-inline-start: 160px; }
 /* icon tiles as in the Mac's own Settings: flat, so only the icon has colour; a selected row leaves its icon as it was */
@@ -3886,7 +3939,19 @@ function exitClass(c) {
    stopped: the Containers tabs and Images' Used by. */
 const ctrState = (c) => (c.State === "running" || c.State === "paused" ? "running" : c.State === "dead" || exitClass(c) === " failed" ? "failed" : "stopped");
 /* The status pill, marked so the ticker below can redraw its text alone. */
-const statusPill = (c) => `<span class="pill ${esc(c.State)}${exitClass(c)}${healthClass(c)}" data-live="${esc(c.Id)}" title="${esc(statusTitle(c))}">${esc(statusText(c))}</span>${health(c) ? `<span class="health${healthClass(c)}" title="${esc(healthWord(c))}">${esc(healthWord(c))}</span>` : ""}`;
+const ctrBusyWord = (c) => {
+  const a = ui.acting.get(c.Id)?.action;
+  if (a === "stop") return tr("Stopping…");
+  if (a === "remove") return tr("Removing…");
+  if (a === "restart") return tr("Restarting…");
+  if (c.State !== "running" && c.State !== "paused" && ui.starting.has(c.Id)) return tr("Starting…");
+  return "";
+};
+const statusPill = (c) => {
+  const bw = ctrBusyWord(c);
+  if (bw) return `<span class="pill busy">${esc(bw)}</span>`;
+  return `<span class="pill ${esc(c.State)}${exitClass(c)}${healthClass(c)}" data-live="${esc(c.Id)}" title="${esc(statusTitle(c))}">${esc(statusText(c))}</span>${health(c) ? `<span class="health${healthClass(c)}" title="${esc(healthWord(c))}">${esc(healthWord(c))}</span>` : ""}`;
+};
 /* Every second, the live pills' text: nothing else is redrawn. */
 setInterval(() => {
   let refit = false;
@@ -3928,6 +3993,15 @@ const isBuildWorker = (c) => /^\/?buildx_buildkit_/.test(c.Names?.[0] || "");
 // Settings → Builds shows the space they take and clears the cache.
 const BUILDKIT_IMAGE = "moby/buildkit:buildx-stable-1";
 const isBuilderImage = (i) => !!i.RepoTags?.length && i.RepoTags.every((t) => t === BUILDKIT_IMAGE);
+const isMachineImageTag = (t) => /^(?:kiri-machine-distro|kiri-machine-base|kiri-machine-snap)\//.test(t || "");
+const isMachineImage = (i) =>
+  (!!i.RepoTags?.length && i.RepoTags.every(isMachineImageTag))
+  || (!!i.Labels?.["dev.kiri.machine.snapshot"] && !(i.RepoTags || []).some((t) => t && t !== "<none>:<none>" && !isMachineImageTag(t)));
+const stripMachineTags = (i) => {
+  if (!i.RepoTags?.some(isMachineImageTag)) return i;
+  const clean = i.RepoTags.filter((t) => !isMachineImageTag(t));
+  return clean.length ? { ...i, RepoTags: clean } : i;
+};
 const isBuilderVolume = (v) => /^buildx_buildkit_.+_state$/.test(v.Name || "");
 const isForgeCache = (b) => {
   const id = String(b?.ID || ""), desc = String(b?.Description || "");
@@ -4181,6 +4255,16 @@ document.addEventListener("contextmenu", (ev) => {
     ].join(""));
     return;
   }
+  if (ev.target.closest?.(".term .ctx, .term .xterm") && ct.term) {
+    const selected = ct.term.getSelection() || "";
+    ctxTarget = { kind: "cterm", text: selected };
+    const tk = WIN || LINUX ? "Ctrl+Shift+" : "⌘";
+    openAppCtx(ev, [
+      ctxItem("copy", tr("Copy"), `${tk}C`, !selected),
+      ctxItem("paste", tr("Paste"), `${tk}V`, Boolean(ct.exited)),
+    ].join(""));
+    return;
+  }
   const selected = String(getSelection());
   if (!selected.trim()) { hideAppCtx(); return; }
   ctxTarget = { kind: "selection", text: selected };
@@ -4195,12 +4279,14 @@ appCtxEl.addEventListener("click", (ev) => {
   if (!t) return;
   if (act === "copy") {
     if (t.kind === "term") htCopy(t.pane);
+    else if (t.kind === "cterm") ctCopy();
     else if (t.text) send("term", { name: "copy", value: t.text });
   } else if (act === "cut" && t.kind === "field" && t.writable && t.text) {
     send("term", { name: "copy", value: t.text });
     replaceFieldText(t.el, "", t.start, t.end, t.hasRange);
   } else if (act === "paste") {
     if (t.kind === "term") send("term", { name: "paste", id: t.pane.id });
+    else if (t.kind === "cterm" && ct.sid) send("term", { name: "paste", id: `ct:${ct.sid}` });
     else if (t.kind === "field" && t.writable) { ctxPasteField = t.el; send("term", { name: "paste", id: "__field" }); }
   } else if (act === "selectall" && t.kind === "field") {
     t.el.focus();
@@ -4246,6 +4332,7 @@ function setPref(name, value) {
     if (value !== "split") { closeDetail(); closePod(); if (typeof machClose === "function") machClose(); cmp.open = null; cmp.key = ""; ui.bl.sel = null; }
   }
   if (name === "lang") relang();
+  if (name === "sideK8s") k8sSide();
   if (name === "pluginsEnabled") window.KIRI_PLUGINS?.syncEnabled?.();
   applyPrefs(); send("setpref", { name, value }); render();
 }
@@ -4597,22 +4684,189 @@ function makeLogConsole() {
 const logEl = makeLogConsole();
 const termEl = document.createElement("div");
 termEl.className = "term";
-termEl.innerHTML = `<div class="console" id="term-out" tabindex="0"></div>
-  <form id="term-form"><span>$</span><input id="term-in" spellcheck="false" autocomplete="off" aria-label="${tr("Command to run in the container")}"></form>`;
-// A click on the console's empty space types at the prompt, unless text is being selected.
-termEl.addEventListener("click", () => { if (!getSelection().toString()) termEl.querySelector("#term-in").focus(); });
-const termAtBottom = () => termEl.scrollHeight - termEl.scrollTop - termEl.clientHeight < 32;
-termEl.addEventListener("scroll", () => { if (ui.detail?.term) ui.detail.term.follow = termAtBottom(); });
-function scrollTermToPrompt() {
-  if (ui.detail?.term) ui.detail.term.follow = true;
-  termEl.scrollTop = termEl.scrollHeight;
-  const host = (ui.drawer && !ui.drawer.full) ? $("dr-pane") : $("content"), form = termEl.querySelector("#term-form");
-  if (host && form && host.contains(form)) {
-    const cr = host.getBoundingClientRect(), fr = form.getBoundingClientRect();
-    if (fr.bottom > cr.bottom) host.scrollTop += fr.bottom - cr.bottom + 12;
-    else if (fr.top < cr.top) host.scrollTop -= cr.top - fr.top + 12;
+termEl.innerHTML = `<div class="ctx"></div>`;
+const CT_PAGE = Math.random().toString(36).slice(2, 6) || "p";
+var ct = { n: 0, sid: null, containerId: null, login: false, term: null, fit: null, opened: false, exited: false };
+const ctHasFocus = () => termEl.isConnected && termEl.contains(document.activeElement);
+function ctFit() {
+  if (!ct.term || !termEl.isConnected || !termEl.offsetWidth || !termEl.offsetHeight) return;
+  try { ct.fit.fit(); } catch { return; }
+  const screen = termEl.querySelector(".xterm-screen");
+  const host = termEl.querySelector(".ctx");
+  if (screen && host && ct.term.rows > 2) {
+    const hr = host.getBoundingClientRect(), sr = screen.getBoundingClientRect();
+    if (sr.bottom > hr.bottom + 0.5) {
+      const cellH = sr.height / ct.term.rows;
+      if (cellH > 0) {
+        const drop = Math.ceil((sr.bottom - hr.bottom) / cellH);
+        if (drop > 0 && ct.term.rows - drop >= 2) ct.term.resize(ct.term.cols, ct.term.rows - drop);
+      }
+    }
   }
 }
+let ctFitQueued = false;
+function ctQueueFit() {
+  if (ctFitQueued) return;
+  ctFitQueued = true;
+  requestAnimationFrame(() => { ctFitQueued = false; ctFit(); });
+}
+new ResizeObserver(ctQueueFit).observe(termEl);
+function ctCopy() {
+  const text = ct.term?.getSelection();
+  if (!text) return false;
+  send("term", { name: "copy", value: text });
+  return true;
+}
+function ctPaste(text) {
+  if (!ct.term || !text || ct.exited) return;
+  const lines = text.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n").length;
+  if (lines < 2) return ct.term.paste(text);
+  termEl.querySelector(".htask")?.remove();
+  const ask = document.createElement("div");
+  ask.className = "htask";
+  ask.setAttribute("role", "alertdialog");
+  ask.innerHTML = `<p>${tr("Paste {n} lines? Each line runs as a command.", { n: lines })}</p><pre>${esc(text.slice(0, 400))}</pre><div class="acts"><button class="btn" data-htask="no">${tr("Cancel")}</button><button class="btn primary" data-htask="yes">${tr("Paste")}</button></div>`;
+  termEl.append(ask);
+  const done = (yes) => { ask.remove(); if (yes) ct.term?.paste(text); ct.term?.focus(); };
+  ask.addEventListener("click", (ev) => { const b = ev.target.closest("[data-htask]"); if (b) done(b.dataset.htask === "yes"); });
+  ask.addEventListener("keydown", (ev) => {
+    ev.stopPropagation();
+    if (ev.key === "Escape") { ev.preventDefault(); done(false); }
+    else if (ev.key === "Enter" && !ev.target.closest("button")) { ev.preventDefault(); done(true); }
+  });
+  ask.querySelector('[data-htask="yes"]').focus();
+}
+function ctKey(ev) {
+  if (ev.type !== "keydown") return true;
+  if (typeof htToggleKey === "function" && htToggleKey(ev)) { ev.preventDefault(); ev.stopPropagation(); htToggle(); return false; }
+  if (ct.exited && ev.key === "Enter" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    ctReconnect();
+    return false;
+  }
+  const k = ev.key, low = k.length === 1 ? k.toLowerCase() : k;
+  const mod = WIN || LINUX ? ev.ctrlKey && !ev.metaKey : ev.metaKey && !ev.ctrlKey;
+  if (WIN || LINUX) {
+    if (ev.ctrlKey && ev.shiftKey && !ev.altKey) {
+      if (low === "c") { ev.preventDefault(); ev.stopPropagation(); ctCopy(); return false; }
+      if (low === "v" && ct.sid) { ev.preventDefault(); ev.stopPropagation(); send("term", { name: "paste", id: `ct:${ct.sid}` }); return false; }
+    }
+    if (WIN && ev.ctrlKey && !ev.shiftKey && !ev.altKey) {
+      if (low === "v" && ct.sid) { ev.preventDefault(); ev.stopPropagation(); send("term", { name: "paste", id: `ct:${ct.sid}` }); return false; }
+      if (low === "c" && ct.term?.hasSelection()) { ev.preventDefault(); ev.stopPropagation(); ctCopy(); return false; }
+    }
+  } else if (mod && !ev.altKey && !ev.shiftKey) {
+    if (low === "c") { ev.preventDefault(); ev.stopPropagation(); ctCopy(); return false; }
+    if (low === "v" && ct.sid) { ev.preventDefault(); ev.stopPropagation(); send("term", { name: "paste", id: `ct:${ct.sid}` }); return false; }
+    if (low === "k") { ev.preventDefault(); ev.stopPropagation(); ct.term?.clear(); return false; }
+  }
+  if (mod && !ev.altKey && (k === "=" || k === "+")) { ev.preventDefault(); ev.stopPropagation(); htStep(1); return false; }
+  if (mod && !ev.altKey && !ev.shiftKey && k === "-") { ev.preventDefault(); ev.stopPropagation(); htStep(-1); return false; }
+  if (mod && !ev.altKey && !ev.shiftKey && k === "0") { ev.preventDefault(); ev.stopPropagation(); htStep(0); return false; }
+  return true;
+}
+function ctClose(sendClose = true) {
+  termEl.querySelector(".ct-exit")?.remove();
+  termEl.querySelector(".htask")?.remove();
+  if (ct.sid && sendClose && !ct.exited) send("cterm", { name: "close", id: ct.sid });
+  ct.term?.dispose();
+  ct.sid = null;
+  ct.containerId = null;
+  ct.term = null;
+  ct.fit = null;
+  ct.opened = false;
+  ct.exited = false;
+  const host = termEl.querySelector(".ctx");
+  if (host) host.textContent = "";
+}
+function ctReconnect() {
+  if (!ui.detail) return;
+  ctEnsure(ui.detail, { login: ct.login, force: true });
+  requestAnimationFrame(() => ct.term?.focus());
+}
+function ctEnsure(d, opts = {}) {
+  if (!d) return;
+  const login = !!opts.login;
+  if (ct.sid && ct.containerId === d.id && !opts.force) {
+    ctQueueFit();
+    return;
+  }
+  ctClose(true);
+  ct.containerId = d.id;
+  ct.login = login;
+  if (typeof Terminal !== "function") return;
+  const sid = `c${CT_PAGE}${++ct.n}`;
+  ct.sid = sid;
+  termEl.style.setProperty("--ht-unzoom", String(1 / (Number(prefs.scale) || 1)));
+  const term = new Terminal({
+    fontFamily: htFont(), fontSize: htFs(), theme: htTheme(), cursorBlink: true, scrollback: 10000,
+    scrollOnUserInput: true, allowProposedApi: true, macOptionIsMeta: false, rightClickSelectsWord: false, drawBoldTextInBrightColors: true,
+  });
+  const fit = new FitAddon.FitAddon();
+  ct.term = term;
+  ct.fit = fit;
+  term.loadAddon(fit);
+  term.loadAddon(new WebLinksAddon.WebLinksAddon((ev, uri) => { ev.preventDefault?.(); send("term", { name: "link", value: uri }); }));
+  term.open(termEl.querySelector(".ctx"));
+  term.attachCustomKeyEventHandler((ev) => ctKey(ev));
+  const isTermQueryReply = (d) => /^\x1b(?:\[[\d;?]*[RnMc]|\]\d+;[^\x07\x1b]*(?:\x07|\x1b\\))$/.test(d);
+  const snapInput = (d) => {
+    if (isTermQueryReply(d)) return;
+    const b = term.buffer?.active;
+    if (b && b.viewportY !== b.baseY) term.scrollToBottom();
+  };
+  term.onData((data) => { if (ct.sid !== sid || ct.exited) return; snapInput(data); send("cterm", { name: "input", id: sid, value: htB64(data) }); });
+  term.onBinary((data) => { if (ct.sid !== sid || ct.exited) return; snapInput(data); send("cterm", { name: "input", id: sid, value: btoa(data) }); });
+  term.onResize(({ cols, rows }) => { if (ct.sid === sid && ct.opened && !ct.exited) send("cterm", { name: "resize", id: sid, value: { cols, rows } }); });
+  ctFit();
+  const value = { container: d.id, cols: term.cols || 80, rows: term.rows || 24, login };
+  if (d.execUser) value.user = d.execUser;
+  if (d.execUid != null) value.uid = d.execUid;
+  if (d.execHome) value.home = d.execHome;
+  send("cterm", { name: "open", id: sid, value });
+  ct.opened = true;
+}
+function ctOn(e) {
+  if (!ct.sid || e.id !== ct.sid || !ct.term) return;
+  if (e.ev === "data") {
+    ct.term.write(htUnB64(e.b64));
+  } else if (e.ev === "exit") {
+    ct.exited = true;
+    if (e.error) ct.term.write(`\r\n\x1b[31m${String(e.error).replace(/[\x00-\x1f\x7f-\x9f]/g, " ")}\x1b[0m\r\n`);
+    else ct.term.write(`\r\n\x1b[90m[${tr("Shell exited")}${e.code == null ? "" : ` (${e.code})`}]\x1b[0m\r\n`);
+    termEl.querySelector(".ct-exit")?.remove();
+    const bar = document.createElement("div");
+    bar.className = "ct-exit";
+    bar.innerHTML = `<span>${tr("Shell exited")}</span><button type="button" class="btn primary" data-ctreconnect>${tr("Reconnect")}</button>`;
+    bar.querySelector("[data-ctreconnect]").addEventListener("click", (ev) => { ev.stopPropagation(); ctReconnect(); });
+    termEl.append(bar);
+  }
+}
+function ctApply() {
+  termEl.style.setProperty("--ht-unzoom", String(1 / (Number(prefs.scale) || 1)));
+  if (!ct.term) return;
+  ct.term.options.theme = htTheme();
+  ct.term.options.fontFamily = htFont();
+  ct.term.options.fontSize = htFs();
+  ctQueueFit();
+}
+termEl.addEventListener("click", (ev) => {
+  if (ev.target.closest(".ct-exit, .htask")) return;
+  if (!ct.term?.hasSelection() && !getSelection().toString()) ct.term?.focus();
+});
+termEl.addEventListener("paste", (ev) => {
+  if (!ev.target.closest?.(".ctx, .xterm")) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  ctPaste(ev.clipboardData?.getData("text/plain") || "");
+}, true);
+termEl.addEventListener("wheel", (ev) => {
+  if (!(WIN || LINUX ? ev.ctrlKey : ev.metaKey || ev.ctrlKey)) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  htStep(ev.deltaY < 0 ? 1 : -1);
+}, { passive: false, capture: true });
 const LOG_MAX = 5000;
 const LOG_LINE_MAX = 8192;
 const statsEl = Object.assign(document.createElement("div"), { className: "statsrow" });
@@ -4630,17 +4884,6 @@ function openDetailLogs(id) {
 }
 /* A container's section: Machines for Kiri machines, Compose for a project's, Containers for the rest. Its page opens there. */
 const ctrHome = (c) => (typeof mIsGenuineMachine === "function" && mIsGenuineMachine(c) ? "machines" : c?.Labels?.["com.docker.compose.project"] ? "compose" : "containers");
-/* Each container's Terminal commands, kept while the window is open (capped at TERM_HISTORY_MAX) and pruned when the container is removed. */
-const TERM_HISTORY_MAX = 200;
-const termHistories = new Map();
-function pruneTermHistories() {
-  if (!termHistories.size) return;
-  const keep = new Set(ui.containers.map((c) => c.Id));
-  if (ui.detail?.id) keep.add(ui.detail.id);
-  for (const id of termHistories.keys()) {
-    if (!keep.has(id)) termHistories.delete(id);
-  }
-}
 const DR_VIEWS = new Set(["containers", "compose", "images", "volumes", "networks", "builds", "pods", "services", "machines"]);
 const listMode = () => (prefs.listLayout === "split" ? "split" : "table");
 const isSplitView = (v = ui.view) => listMode() === "split" && DR_VIEWS.has(v);
@@ -4669,14 +4912,10 @@ function openDetail(id, opts = {}) {
   closeDetail();
   ui.drawer.full = !(opts?.drawer && isSplitView(ui.view));
   const name = c.Names[0].replace(/^\//, "");
-  let history = termHistories.get(id);
-  if (!history) { history = []; termHistories.set(id, history); }
   const req = (ui.inspectSeq = (ui.inspectSeq || 0) + 1);
   ui.detail = { id, name, req, tab: "overview", info: null, logsOn: false, follow: true, logNewest: false, logFilter: "", logLevel: "",
-                term: { history, at: history.length, user: "", host: "", cwd: "", probed: false, follow: true }, files: { path: "/", entries: null, selected: null, preview: null } };
+                files: { path: "/", entries: null, selected: null, preview: null } };
   logEl.textContent = ""; logEl._shown = 0;
-  termEl.querySelector("#term-out").textContent = "";
-  termEl.querySelector("#term-in").value = "";
   ui.partial = { false: "", true: "" }; ui.logN = 0;
   ui.detail.stats = [];
   statsEl.innerHTML = "";
@@ -4710,8 +4949,10 @@ function addSample(s) {
   drawStats();
 }
 
-/* One sparkline: an area under a 2 px line, scaled 0..max, newest on the right. */
-function spark(values, max, color, dashed = false, fill = true) {
+/* One sparkline: an area under a 2 px line, scaled 0..max, newest on the right.
+   Not `spark`: that is the Images list's sparkle, further down, and a second
+   function of that name would replace this one. */
+function sparkline(values, max, color, dashed = false, fill = true) {
   const n = STATS_KEEP - 1, w = 200, h = 44;
   const pts = values.map((v, i) => [(STATS_KEEP - values.length + i) / n * w, h - 2 - Math.min(1, v / (max || 1)) * (h - 6)]);
   if (!pts.length) return "";
@@ -4732,12 +4973,12 @@ function drawStats() {
     `<div class="scard" data-chart="${key}"><span class="k">${label}${extra}</span><span class="v">${value}</span><span class="sub">${sub}</span>
       <svg viewBox="0 0 200 44" preserveAspectRatio="none" role="img" aria-label="${tr("{label}, last minute", { label })}">${grid}${chart}<line class="hair" x1="0" x2="0" y1="0" y2="44" stroke="var(--muted)" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/></svg></div>`;
   statsEl.innerHTML = [
-    card("cpu", tr("CPU"), pct(last.cpu), tr("of all {cpus} CPUs · peak {peak}", { cpus: last.cpus, peak: pct(peak("cpu")) }), spark(list.map((s) => s.cpu), cpuMax, "#3D8BFF")),
-    card("mem", tr("Memory"), size(last.mem), tr("of {limit} · peak {peak}", { limit: size(last.limit), peak: size(peak("mem")) }), spark(list.map((s) => s.mem), Math.min(last.limit, peak("mem") * 1.25), "#3D8BFF")),
+    card("cpu", tr("CPU"), pct(last.cpu), tr("of all {cpus} CPUs · peak {peak}", { cpus: last.cpus, peak: pct(peak("cpu")) }), sparkline(list.map((s) => s.cpu), cpuMax, "#3D8BFF")),
+    card("mem", tr("Memory"), size(last.mem), tr("of {limit} · peak {peak}", { limit: size(last.limit), peak: size(peak("mem")) }), sparkline(list.map((s) => s.mem), Math.min(last.limit, peak("mem") * 1.25), "#3D8BFF")),
     card("net", tr("Network"), `↓ ${rate(last.rxr)} · ↑ ${rate(last.txr)}`, tr("total ↓ {rx} · ↑ {tx}", { rx: size(last.rx), tx: size(last.tx) }),
-      spark(list.map((s) => s.rxr), netMax, SERIES.rx) + spark(list.map((s) => s.txr), netMax, SERIES.tx, true, false),
+      sparkline(list.map((s) => s.rxr), netMax, SERIES.rx) + sparkline(list.map((s) => s.txr), netMax, SERIES.tx, true, false),
       `<span class="key"><i style="background:${SERIES.rx}"></i>${tr("in")}</span><span class="key"><i style="background:${SERIES.tx}"></i>${tr("out")}</span>`),
-    card("pids", tr("Processes"), `${last.pids}`, tr("disk read {read} · write {write}", { read: size(last.read), write: size(last.write) }), spark(list.map((s) => s.pids), Math.max(4, peak("pids") * 1.25), "#3D8BFF")),
+    card("pids", tr("Processes"), `${last.pids}`, tr("disk read {read} · write {write}", { read: size(last.read), write: size(last.write) }), sparkline(list.map((s) => s.pids), Math.max(4, peak("pids") * 1.25), "#3D8BFF")),
   ].join("");
 }
 
@@ -4769,6 +5010,7 @@ function closeDetail() {
   delete $("dr-pane").dataset.imgd;
   if (ui.detail?.logsOn) send("logsstop");
   if (ui.detail?.statsOn) send("statsstop");
+  ctClose(true);
   ui.detail = null;
   if (ui.drawer) ui.drawer.full = true;
 }
@@ -4782,8 +5024,7 @@ function setTab(tab) {
   watchStats();
   render();
   if (tab === "terminal") {
-    scrollTermToPrompt();
-    setTimeout(() => { scrollTermToPrompt(); $("term-in")?.focus(); }, 0);
+    requestAnimationFrame(() => { ctFit(); ct.term?.focus(); });
   }
 }
 
@@ -4959,185 +5200,6 @@ function logCount() { updateLogCount(logEl, "log-count", ui.detail); }
 function addLogs(parts) { appendLogParts(logEl, "log-count", ui.detail, ui.partial, () => ++ui.logN, parts); }
 function filterLogs() { applyLogFilter(logEl, "log-count", ui.detail); }
 
-/* The prompt, as a shell shows it: user@host:dir# (or $ for other users).
-   Until the container has answered, it comes from the inspect data. */
-function ps1(t, info) {
-  const cfg = info?.Config || {};
-  const user = t.user || (cfg.User || "root").split(":")[0];
-  const host = t.host || cfg.Hostname || (ui.detail?.id || "").slice(0, 12);
-  return `${user}@${host}:${t.cwd || cfg.WorkingDir || "/"}${user === "root" || user === "0" ? "#" : "$"} `;
-}
-function setPrompt() {
-  const d = ui.detail;
-  if (d) termEl.querySelector("#term-form span").textContent = ps1(d.term, d.info);
-  termEl.querySelector("#term-in").setAttribute("aria-label", tr("Command to run in the container"));
-}
-/* Each command runs on its own (sh -c), so it starts in the directory the
-   last one ended in, and reports back who and where it is, after a marker. */
-const PS1_MARK = "\x1e";
-const shq = (s) => `'${s.replace(/'/g, `'\\''`)}'`;
-function wrapped(t, cmd) {
-  const cd = t.cwd ? `cd -- ${shq(t.cwd)} 2>/dev/null\n` : "";
-  const who = t.user && t.host
-    ? `printf '\\n\\036%s\\037%s\\037%s' ${shq(t.user)} ${shq(t.host)} "$PWD"`
-    : `printf '\\n\\036%s\\037%s\\037%s' "$(id -un 2>/dev/null || whoami 2>/dev/null)" "$(hostname 2>/dev/null || cat /etc/hostname 2>/dev/null)" "$PWD"`;
-  return `${cd}${cmd}\n__kiri=$?; ${who}; exit $__kiri`;
-}
-function execExtra(d) {
-  if (!d?.execUser && !d?.execHome && d?.execUid == null) return {};
-  const value = { user: d.execUser || "", home: d.execHome || "" };
-  if (d.execUid != null) value.uid = d.execUid;
-  return { value };
-}
-function probePrompt() {
-  const d = ui.detail;
-  if (!d || d.term.probed) return;
-  d.term.probed = wrapped(d.term, ":");
-  send("exec", { id: d.id, path: d.term.probed, ...execExtra(d) });
-}
-
-/* Tab: no shell waits behind the prompt, so the container is asked what the word before the caret can become:
-   a command on PATH for a command's own name, a file anywhere else. A word with $ or ~, or inside quotes, is left as typed. */
-function completeTerm(input) {
-  const d = ui.detail, at = input.selectionStart;
-  if (!d || at !== input.selectionEnd) return;
-  const raw = input.value.slice(0, at).match(/(?:\\.|[^\s\\;|&<>()])*$/)[0], before = input.value.slice(0, at - raw.length);
-  const name = /(^|[;|&(])\s*$/.test(before) && !raw.includes("/");
-  // A quote still open once the closed ones are gone: the word began before its last space.
-  const open = /['"`]/.test(before.replace(/\\./g, "").replace(/'[^']*'|"[^"]*"|`[^`]*`/g, ""));
-  if (open || /['"`$~]/.test(raw.replace(/\\./g, "")) || (name && !raw)) return;
-  const word = raw.replace(/\\(.)/g, "$1");
-  // Not `wrapped`: an answer that comes late must not bring back the folder it was asked in.
-  const path = (d.term.cwd ? `cd -- ${shq(d.term.cwd)} 2>/dev/null\n` : "") + `p=${shq(word)}\n` + (name
-    ? `(IFS=:; for d in $PATH; do for f in "$d/$p"*; do if [ -f "$f" ] && [ -x "$f" ]; then printf '%s \\n' "\${f##*/}"; fi; done; done)`
-    : `for f in "$p"*; do if [ -d "$f" ]; then printf '%s/\\n' "$f"; elif [ -e "$f" ] || [ -L "$f" ]; then printf '%s \\n' "$f"; fi; done`) + "\n:";
-  const pending = d.term.completing || (d.term.completing = []);
-  pending.push({ path, word, raw, at, value: input.value });
-  send("exec", { id: d.id, path, ...execExtra(d) });
-}
-function finishComplete(c, output) {
-  const input = termEl.querySelector("#term-in");
-  // Typed on since: the answer is for a line that is gone.
-  if (input.value !== c.value || input.selectionStart !== c.at || input.selectionEnd !== c.at) return;
-  const found = [...new Set(output.split("\n"))].filter((f) => f.length > c.word.length && f.startsWith(c.word));
-  if (!found.length) return;
-  // Each line ends in what follows the name: a space, or a folder's slash.
-  const names = found.map((f) => f.replace(/ $/, "")), end = found.length === 1 && found[0].endsWith(" ") ? " " : "";
-  let common = names[0];
-  for (const f of names) while (!f.startsWith(common)) common = common.slice(0, -1);
-  common = common.replace(/[\uD800-\uDBFF]$/, ""); // Never half an emoji.
-  if (common.length + end.length > c.word.length) {
-    const text = common.replace(/[\s\\'"`$&|;<>()*?[\]{}!#~]/g, "\\$&") + end;
-    input.setRangeText(text, c.at - c.raw.length, c.at, "end");
-    return;
-  }
-  const block = document.createElement("div");
-  block.innerHTML = `<div class="cmd"><span class="ps1"></span><span class="typed"></span></div><div class="body"></div>`;
-  block.querySelector(".ps1").textContent = ps1(ui.detail.term, ui.detail.info);
-  block.querySelector(".typed").textContent = c.value;
-  block.querySelector(".body").textContent = names.slice(0, 200).join("\n") + (found.length > 200 ? "\n…" : "");
-  termEl.querySelector("#term-out").append(block);
-  scrollTermToPrompt();
-}
-
-function runCommand(cmd) {
-  const d = ui.detail, out = $("term-out") ?? termEl.querySelector("#term-out");
-  termHistories.set(d.id, d.term.history);
-  d.term.history.push(cmd);
-  while (d.term.history.length > TERM_HISTORY_MAX) d.term.history.shift();
-  d.term.at = d.term.history.length;
-  const block = document.createElement("div"), path = wrapped(d.term, cmd);
-  // The reply names the command it ran, so it finds its own block even when a later one finished first.
-  block.dataset.pending = path;
-  block.innerHTML = `<div class="cmd"><span class="ps1"></span><span class="typed"></span></div><div class="body quiet">${tr("running…")}</div>`;
-  block.querySelector(".ps1").textContent = ps1(d.term, d.info);
-  block.querySelector(".typed").textContent = cmd;
-  out.append(block);
-  scrollTermToPrompt();
-  send("exec", { id: d.id, path, ...execExtra(d) });
-}
-
-function streamExec(e) {
-  if (!e.chunk || e.cmd === ui.detail.term.probed) return;
-  const out = $("term-out") ?? termEl.querySelector("#term-out");
-  const block = [...out.querySelectorAll("[data-pending]")].find((b) => b.dataset.pending === e.cmd);
-  if (!block) return;
-  const follow = ui.detail.term.follow !== false && termAtBottom();
-  block._stream = (block._stream || "") + e.chunk.replace(/\r\n/g, "\n");
-  let text = block._stream;
-  const at = text.lastIndexOf(PS1_MARK);
-  if (at >= 0) text = text.slice(0, at);
-  const body = block.querySelector(".body");
-  body.className = "body";
-  body.textContent = text.replace(ansi, "").replace(/\n$/, "");
-  if (follow) scrollTermToPrompt();
-}
-
-function finishExec(e) {
-  let output = e.output.replace(/\r\n/g, "\n");
-  const pending = ui.detail.term.completing;
-  const idx = Array.isArray(pending) ? pending.findIndex((c) => c.path === e.cmd) : -1;
-  if (idx >= 0) {
-    const [c] = pending.splice(idx, 1);
-    if (e.code === 0) finishComplete(c, output);
-    return;
-  }
-  // Split off what the shell reported (user, host, directory) and keep it for the prompt.
-  const at = output.lastIndexOf(PS1_MARK);
-  if (at >= 0) {
-    const [user, host, cwd] = output.slice(at + 1).split("\x1f");
-    Object.assign(ui.detail.term, { user: user.trim(), host: host.trim(), cwd: cwd.trim() });
-    output = output.slice(0, at).replace(/\n$/, "");
-    setPrompt();
-  }
-  const out = $("term-out") ?? termEl.querySelector("#term-out");
-  const block = [...out.querySelectorAll("[data-pending]")].find((b) => b.dataset.pending === e.cmd);
-  // The opening probe has no block of its own.
-  if (!block || e.cmd === ui.detail.term.probed) return;
-  const follow = ui.detail.term.follow !== false && termAtBottom();
-  block.removeAttribute("data-pending");
-  delete block._stream;
-  const body = block.querySelector(".body");
-  body.className = "body";
-  body.textContent = output.replace(ansi, "").replace(/\n$/, "");
-  if (e.code !== 0) {
-    const x = document.createElement("div");
-    x.className = "exit";
-    x.textContent = `exit ${e.code}`;
-    block.append(x);
-  }
-  if (follow) scrollTermToPrompt();
-}
-
-termEl.querySelector("#term-form").addEventListener("submit", (ev) => {
-  ev.preventDefault();
-  const input = termEl.querySelector("#term-in");
-  const cmd = input.value.trim();
-  scrollTermToPrompt();
-  if (!cmd) return;
-  if (cmd === "clear") { if (ui.detail?.term) ui.detail.term.at = ui.detail.term.history.length; termEl.querySelector("#term-out").textContent = ""; input.value = ""; scrollTermToPrompt(); return; }
-  runCommand(cmd);
-  input.value = "";
-});
-termEl.querySelector("#term-in").addEventListener("input", scrollTermToPrompt);
-termEl.querySelector("#term-in").addEventListener("keydown", (ev) => {
-  if (ev.key === "Tab" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
-    ev.preventDefault();
-    if (!ev.shiftKey && !ev.repeat) completeTerm(ev.target);
-    return;
-  }
-  if (ev.key === "Escape" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
-    ev.target.blur();
-    return;
-  }
-  const t = ui.detail?.term;
-  if (!t || !["ArrowUp", "ArrowDown"].includes(ev.key)) return;
-  ev.preventDefault();
-  t.at = Math.max(0, Math.min(t.history.length, t.at + (ev.key === "ArrowUp" ? -1 : 1)));
-  ev.target.value = t.history[t.at] ?? "";
-  scrollTermToPrompt();
-});
-
 function renderDetail(content = $("content"), inDrawer = false) {
   const d = ui.detail;
   const c = ui.containers.find((x) => x.Id === d.id);
@@ -5172,9 +5234,7 @@ function renderDetail(content = $("content"), inDrawer = false) {
     <div class="dtabs" role="tablist">${tabs}<span class="spacer"></span><span class="dacts">
       ${shareBtn(c, d.name, true)}
       ${reachable ? ibtn("open", tr("Open {url}", { url: esc(domain) }), `data-open="${esc(domain)}"`) : ""}
-      ${up ? lbtn("restart", tr("Restart"), `data-c="restart" data-id="${esc(c.Id)}"`) : ""}
-      ${up ? lbtn("stop", tr("Stop"), `data-c="stop" data-id="${esc(c.Id)}"`, "halt") : lbtn("play", tr("Start"), `data-c="start" data-id="${esc(c.Id)}"`, "go")}
-      ${isKiriK8s(c) || project ? "" : lbtn("trash", tr("Remove"), `data-c="remove" data-id="${esc(c.Id)}"`, "danger")}
+      ${(() => { const starting = !up && ui.starting.has(c.Id), roll = (a) => (ui.acting.get(c.Id)?.action === a ? " rolling" : ""); return (up ? lbtn("restart", tr("Restart"), `data-c="restart" data-id="${esc(c.Id)}"`, roll("restart").trim()) : "") + (up ? lbtn("stop", tr("Stop"), `data-c="stop" data-id="${esc(c.Id)}"`, `halt${roll("stop")}`) : lbtn("play", starting ? tr("Starting…") : tr("Start"), `data-c="start" data-id="${esc(c.Id)}"`, starting ? "go rolling" : "go")) + (isKiriK8s(c) || project ? "" : lbtn("trash", tr("Remove"), `data-c="remove" data-id="${esc(c.Id)}"`, `danger${roll("remove")}`)); })()}
       ${btn("⋯", `data-more="${esc(c.Id)}"${project ? ` data-noremove${cmpProject(project)?.error === CMP_NO_COMPOSE_FILE ? "" : ` data-mfile="${pe}" data-svc="${esc(c.Labels?.["com.docker.compose.service"] || "")}"`}` : ""} title="${tr("More")}" aria-label="${tr("More actions for {name}", { name: esc(d.name) })}" aria-haspopup="menu"`, "more")}
     </span></div>
     ${c.State === "exited" && c.KiriOOMKilled ? oomLine(tr("Stopped: out of memory"), c.KiriFinishedAt ? tr("{time} ago, when the VM's {mem} ran out.", { time: since(c.KiriFinishedAt), mem: memText(ui.mem?.ceiling || 0) }) : tr("when the VM's {mem} ran out.", { mem: memText(ui.mem?.ceiling || 0) }),
@@ -5189,6 +5249,7 @@ function renderDetail(content = $("content"), inDrawer = false) {
     body._head = heading;
   }
   watchStats();
+  if (!running && ct.containerId === d.id) ctClose(true);
   if (d.focusFix && $("fix-val")) { d.focusFix = false; $("fix-val").focus(); }
   if (d.tab !== "logs" && logEl.parentNode === body) d._logTop = logEl.scrollTop;
   if (d.tab === "overview") {
@@ -5223,8 +5284,9 @@ function renderDetail(content = $("content"), inDrawer = false) {
       else if (d._logTop != null) logEl.scrollTop = d._logTop;
     }
   } else if (d.tab === "terminal") {
+    if (!running && ct.containerId === d.id) ctClose(true);
     const toolbar = running
-      ? `<div class="logbar"><span class="muted">${tr("Runs each command with {sh} in {name}; {cd} carries over. ↑ and ↓ go through earlier commands.", { sh: '<span class="mono">sh -c</span>', name: esc(d.name), cd: '<span class="mono">cd</span>' })}</span><span style="flex:1"></span>${btn(tr("Open in Terminal"), "data-terminal", "primary")}</div>`
+      ? `<div class="logbar"><span class="muted">${tr("Interactive shell in {name}.", { name: esc(d.name) })}</span><span style="flex:1"></span>${btn(tr("Open in Terminal"), "data-terminal", "primary")}</div>`
       : `<div class="logbar"><span class="muted">${tr("Start the container to run commands in it.")}</span></div>`;
     const keepTerminal = body.dataset.tab === "terminal" && running && termEl.parentNode === body;
     if (keepTerminal) {
@@ -5234,7 +5296,7 @@ function renderDetail(content = $("content"), inDrawer = false) {
       body.innerHTML = toolbar;
       if (running) body.append(termEl);
     }
-    if (running) { setPrompt(); probePrompt(); }
+    if (running) ctEnsure(d, { login: false });
   } else {
     const fvHtml = filesView(d), fileState = `${d.files.path}|${d.files.selected || ""}`;
     if (body.dataset.tab === "files") {
@@ -5632,13 +5694,13 @@ function importPane() {
 /* The strip above the lists: another engine has things Kiri doesn't. Closing it
    keeps it closed until that engine has more than it had then. */
 function renderImportStrip() {
-  if (renderCtxStrip()) return;
+  if (renderCtxStrip()) { positionToasts(); return; }
   $("impstrip").classList.remove("ctx");
   // While the switch card shows the import, the strip would say it twice.
-  if (ctx.card) { $("impstrip").hidden = true; return; }
+  if (ctx.card) { $("impstrip").hidden = true; positionToasts(); return; }
   const el = $("impstrip"), n = importable(), src = ui.imp.sources?.find((s) => s.id === ui.imp.inv?.source);
   const seen = prefs.importSeen?.[src?.id] ?? -1;
-  if (!src || ui.imp.inv.error || !n.total || n.total <= seen || ui.view === "settings") { el.hidden = true; return; }
+  if (!src || ui.imp.inv.error || !n.total || n.total <= seen || ui.view === "settings") { el.hidden = true; positionToasts(); return; }
   const parts = IMPORT_KINDS.filter(([k]) => n[k]).map(([k]) => k === "images" ? trn(n[k], "{n} image", "{n} images") : k === "volumes" ? trn(n[k], "{n} volume", "{n} volumes") : trn(n[k], "{n} container", "{n} containers"));
   const list = parts.length > 1 ? tr("{list} and {last}", { list: parts.slice(0, -1).join(tr(", ")), last: parts[parts.length - 1] }) : parts[0];
   el.innerHTML = `${IMPORT_ART("")}
@@ -5646,12 +5708,14 @@ function renderImportStrip() {
     <button class="btn sm primary" data-impreview>${tr("Review")}</button>
     <button class="is-x" data-impdismiss title="${tr("Hide until {name} has more", { name: esc(src.label) })}" aria-label="${tr("Hide")}">×</button>`;
   el.hidden = false;
+  positionToasts();
 }
 function dismissImportStrip() {
   const id = ui.imp.inv?.source;
   if (!id) return;
   setPref("importSeen", { ...(prefs.importSeen || {}), [id]: importable().total });
   $("impstrip").hidden = true;
+  positionToasts();
 }
 
 /* Which engine plain `docker` uses. While it's another one (OrbStack, Docker
@@ -6669,7 +6733,7 @@ function renderSettings() {
     const extArr = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5h5v5M9.5 2.5l-6 6"/></svg>`;
     const sw = (attr, on, label, dis = false) => `<button type="button" class="msw" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}"${dis ? " disabled" : ""} ${attr}></button>`;
     const gOn = glassOn(), gCap = !!ui.glassCapable, gStr = glassStrengthNow();
-    const k8sShown = !($("k8s-nav")?.hidden ?? true);
+    const k8sShown = k8sSideVisible();
     const sideRow = (k, iconSvg, title, desc, on) => `<div class="pref has-ic" id="ap-${k}">${iconSvg}<span class="t">${title}</span><span class="d">${desc}</span>${sw(`data-ap-side="${k}"`, on, title)}</div>`;
     const k8sIc = `<svg class="tile apt k8s" viewBox="0 0 24 24" aria-hidden="true"><path d="${K8S_LOGO}"/></svg>`;
     const machIc = `<svg class="tile apt machines" viewBox="0 0 256 256" aria-hidden="true"><path d="${PH.computer}"/></svg>`;
@@ -7605,7 +7669,7 @@ function groupActed(project) {
 // What each service is made of (its logo, language and role) is the engine's work
 // (ui/composetech.rs); the page only draws it. Each logo goes into the page once,
 // as a <symbol>, and every tile points at it.
-const cmp = { list: null, asked: 0, opening: null, failed: null, open: null, tab: "structure", file: null, draft: null, plan: null, seq: 0, applying: null, logs: null, logNewest: false, map: { z: null, focus: null, q: "" }, key: "", conflict: null, kept: null, unapplied: null, sig: "", vars: null, varErr: "", varAsked: "", varSaving: false };
+const cmp = { list: null, asked: 0, opening: null, failed: null, open: null, tab: "structure", file: null, draft: null, plan: null, seq: 0, applying: null, logs: null, logNewest: false, map: { z: null, focus: null, q: "" }, key: "", conflict: null, kept: null, unapplied: null, sig: "", vars: null, varDrafts: new Map(), varErr: "", varAsked: "", varSeq: 0, varAsk: 0, varCleared: new Map(), varSaving: null };
 const LOGO_HEX = {};
 function cmpLogos(logos) {
   let host = document.getElementById("cmp-logos");
@@ -7710,6 +7774,7 @@ function cmpOpen(name, focus = null, opts = {}) {
   if (ui.view !== "compose") show("compose");
   ui.drawer.full = wantFull;
   cmp.open = name; cmp.tab = "structure"; cmp.sfilter = "all"; cmp.file = null; cmp.draft = null; cmp.plan = null; cmp.logs = null; cmp.key = ""; cmp.conflict = null; cmp.kept = null; cmp.gone = false; cmp.sig = "";
+  if (cmp.vars?.name !== name) { cmp.vars = null; cmp.varAsked = ""; cmp.varAsk = 0; cmp.varErr = ""; }
   if (cmp.unapplied?.name !== name) cmp.unapplied = null;
   cmp.map = { z: null, focus, q: "" };
   send("composefile", { name });
@@ -7828,7 +7893,7 @@ function renderComposePage(root = $("content"), inDrawer = false) {
   const sf = (k, label, dot, n, bad) => n || cmp.sfilter === k ? `<button class="ltab${bad && n ? " bad" : ""}" data-cmpsf="${k}" aria-pressed="${cmp.sfilter === k}">${dot ? `<i class="${dot}"></i>` : ""}${tr(label)}<span class="n">${n}</span></button>` : "";
   // The Services tab's pills, as Containers' tabs: its containers by state; a service with no container under All only.
   const cs = ui.containers.filter((c) => cmpOf(c) === p.name), nst = (k) => cs.filter((c) => ctrState(c) === k).length;
-  const tabs = CMP_TABS.map(([k, l]) => html`<button data-cmptab="${k}" aria-current="${cmp.tab === k}">${tr(l)}${k === "file" && cmpDirty() ? raw(`<span class="edot" title="${tr("Not applied")}"></span>`) : ""}</button>`).join("")
+  const tabs = CMP_TABS.map(([k, l]) => html`<button data-cmptab="${k}" aria-current="${cmp.tab === k}">${tr(l)}${(k === "file" && cmpDirty()) || (k === "vars" && cmpVarDirty(p.name)) ? raw(`<span class="edot" title="${tr("Not applied")}"></span>`) : ""}</button>`).join("")
     + (cmp.tab === "services" ? html`<span class="ltabs cmp-sf">${raw(sf("all", "All", "", cs.length + cmpUnmade(p).length))}${raw(sf("running", "Running", "moss", nst("running")))}${raw(sf("stopped", "Stopped", "", nst("stopped")))}${raw(sf("failed", "Failed", "red", nst("failed"), true))}</span>` : "");
   // The file's own tab says when its file can't be found: said there once, not here too.
   // A file read since that found it: the list's "can't find" is stale.
@@ -8083,6 +8148,25 @@ function cmpVarParse(text) {
 }
 const cmpVarText = (vars) => Object.entries(vars || {}).map(([k, v]) => `${k}=${v}`).join("\n") + "\n";
 const cmpVarValues = () => cmpVarParse($("cmp-vars-ta")?.value || "");
+// What is saved for the open project; an older compose.json has values only.
+const cmpVarSavedText = () => typeof cmp.vars?.text === "string" ? cmp.vars.text : cmpVarText(cmp.vars?.vars || {});
+// Key each project's unsaved .env draft by name and folder so two directories
+// sharing a project name never see each other's unsaved variables.
+const cmpVarKey = (name, dir = cmpProject(name)?.dir || "") => `${name}\0${dir}`;
+const cmpVarClear = (name) => {
+  for (const k of [...cmp.varDrafts.keys()]) if (k.startsWith(`${name}\0`)) cmp.varDrafts.delete(k);
+  if (cmp.varSaving?.name === name) cmp.varSaving = null;
+  if (cmp.varAsked.startsWith(`${name}\0`)) { cmp.varAsked = ""; cmp.varAsk = 0; }
+  if (cmp.vars?.name === name) { cmp.vars = null; cmp.varErr = ""; }
+  cmp.varCleared.set(name, cmp.varSeq);
+  cmp.varSeq++;
+};
+// The .env editor's own draft, as the Compose file tab has `cmp.draft`: it
+// survives the list refreshes that redraw the page behind it.
+const cmpVarDirty = (name) => {
+  const k = cmpVarKey(name);
+  return !!cmp.vars && cmp.vars.name === name && cmp.varDrafts.has(k) && cmp.varDrafts.get(k) !== cmpVarSavedText();
+};
 
 // Names blue, comments faint: the compose file editor's own colours.
 function cmpVarHl(text) {
@@ -8093,11 +8177,23 @@ function cmpVarHl(text) {
     return at > 0 ? `<span class="k">${esc(l.slice(0, at))}</span>${esc(l.slice(at))}` : h;
   }).join("\n") + "\n";
 }
+// One dot on either editor's tab; both use the same `Not applied` wording.
+function cmpTabDot(kind, on) {
+  const b = $("cmp-tabs")?.querySelector(`[data-cmptab="${kind}"]`); if (!b) return;
+  b.querySelector(".edot")?.remove();
+  if (on) b.insertAdjacentHTML("beforeend", html`<span class="edot" title="${tr("Not applied")}"></span>`);
+}
 function cmpVarsDraw() {
   const ta = $("cmp-vars-ta"); if (!ta) return;
   $("cmp-vars-pre").innerHTML = cmpVarHl(ta.value);
   $("cmp-vars-gut").innerHTML = ta.value.split("\n").map((_, i) => `<div>${i + 1}</div>`).join("");
   cmpVarsScroll();
+  const dirty = cmpVarDirty(cmp.open);
+  cmpTabDot("vars", dirty);
+  const disc = $("cmp-vars-discard");
+  if (disc) disc.hidden = !dirty;
+  const save = $("cmp-vars-save");
+  if (save) save.disabled = !!(cmp.varSaving && cmp.varSaving.key === cmpVarKey(cmp.open));
 }
 function cmpVarsScroll() {
   const ta = $("cmp-vars-ta"); if (!ta) return;
@@ -8106,25 +8202,53 @@ function cmpVarsScroll() {
 }
 function cmpVarsTab(p, el) {
   if (!cmpVarsOn()) return setHTML(el, `<div class="empty"><p>${tr("Project variables are off.")}</p><p class="muted">${tr("Turn them on to give the variables in this project's compose file a value.")}</p>${btn(tr("Turn on project variables"), "data-cmpvarenable")}</div>`);
-  if (!cmp.vars || cmp.vars.name !== p.name) {
-    if (cmp.varAsked !== p.name) { cmp.varAsked = p.name; send("composevars", { name: p.name }); }
+  const key = cmpVarKey(p.name, p.dir || "");
+  if (!cmp.vars || cmp.vars.name !== p.name || (cmp.vars._dir || "") !== (p.dir || "")) {
+    if (cmp.varAsked !== key) {
+      const ask = ++cmp.varSeq;
+      cmp.varAsked = key; cmp.varAsk = ask;
+      send("composevars", { name: p.name, value: { ask } });
+    }
     return setHTML(el, `<p>${cmpSpin()}</p>`);
   }
   const vars = cmp.vars.vars || {}, names = cmp.vars.names || [];
   const state = (n) => Object.prototype.hasOwnProperty.call(vars, n.name) ? tr("Set") : n.required ? tr("Not set") : n.default ? tr("Has a default") : tr("Not set");
   // Long lists stay folded: the editor is what the person came here to use.
   const used = names.length ? `<details class="vars-used"><summary>${tr("Variables the compose file uses")} (${names.length})</summary><ul>${names.map((n) => `<li><span class="mono" title="${esc(n.name)}">${esc(n.name)}</span><span class="state">${esc(state(n))}</span></li>`).join("")}</ul></details>` : "";
+  const hadHtml = el._html, hadFirst = el._first;
+  // Keep the editor shell static so variable-count, error, or used-list updates
+  // never rebuild the textarea or disrupt focus and text selection.
   setHTML(el, `<div class="cmp-vars">
-    <div class="edhead">${svgOf("logs")}<span class="path">${tr("Environment variables")}</span><span class="state">${trn(Object.keys(vars).length, "{n} variable", "{n} variables")}</span></div>
+    <div class="edhead">${svgOf("logs")}<span class="path">${tr("Environment variables")}</span><span class="state" id="cmp-vars-count"></span></div>
     <div class="ed"><div class="gut" id="cmp-vars-gut"></div><div class="body"><pre id="cmp-vars-pre"></pre><textarea id="cmp-vars-ta" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="${tr("Environment variables")}"></textarea></div></div>
-    ${cmp.varErr ? `<p class="warn">${esc(cmp.varErr)}</p>` : ""}
-    <div class="env-foot"><span class="hint">${tr("One NAME=value per line. Lines starting with # are comments.")} ${tr("Values are kept in Kiri's state folder in plain text.")}</span><span class="spacer"></span>${btn(tr("Save"), "data-cmpvarsave")}</div>
-    ${used}</div>`);
+    <div id="cmp-vars-err"></div>
+    <div class="env-foot"><span class="hint">${tr("One NAME=value per line. Lines starting with # are comments.")} ${tr("Values are kept in Kiri's state folder in plain text.")}</span><span class="spacer"></span>${btn(tr("Discard"), 'id="cmp-vars-discard" data-cmpvardiscard hidden')}${btn(tr("Save"), 'id="cmp-vars-save" data-cmpvarsave')}</div>
+    <div id="cmp-vars-used"></div></div>`);
+  $("cmp-vars-count").textContent = trn(Object.keys(vars).length, "{n} variable", "{n} variables");
+  setHTML($("cmp-vars-err"), cmp.varErr ? `<p class="warn">${esc(cmp.varErr)}</p>` : "");
+  setHTML($("cmp-vars-used"), used);
+  const fresh = el._html !== hadHtml || el._first !== hadFirst;
   const ta = $("cmp-vars-ta");
-  // An older compose.json has only values: build the text from them once.
-  ta.value = typeof cmp.vars.text === "string" ? cmp.vars.text : cmpVarText(vars);
-  ta.addEventListener("input", cmpVarsDraw);
-  ta.addEventListener("scroll", cmpVarsScroll);
+  // Only a newly built or project-switched editor takes the saved text: an
+  // ordinary redraw leaves unsaved .env lines and caret position untouched.
+  const switched = fresh || ta.dataset.key !== key;
+  ta.dataset.key = key;
+  const draft = cmp.varDrafts.has(key) ? cmp.varDrafts.get(key) : null;
+  if (draft != null) { if (ta.value !== draft) ta.value = draft; }
+  else if (switched) ta.value = cmpVarSavedText();
+  if (fresh) {
+    ta.addEventListener("input", () => {
+      const cur = cmpProject(cmp.open);
+      const k = cmpVarKey(cmp.open, cur?.dir || "");
+      // Keep the draft while a Save is in flight even if the person reverted to
+      // the pre-save text, so the pending ack does not overwrite the revert.
+      const savingThis = !!cmp.varSaving && cmp.varSaving.key === k;
+      if (!savingThis && ta.value === cmpVarSavedText()) cmp.varDrafts.delete(k);
+      else cmp.varDrafts.set(k, ta.value);
+      cmpVarsDraw();
+    });
+    ta.addEventListener("scroll", cmpVarsScroll);
+  }
   cmpVarsDraw();
 }
 function cmpScroll() {
@@ -8152,7 +8276,7 @@ function cmpDraw() {
   const tech = (n) => cmpProject(cmp.open)?.services.find((s) => s.name === n);
   $("cmp-outline").innerHTML = html`<div class="oh">${trn(lines.size, "{n} service", "{n} services")}</div>` + [...lines].map(([n, l]) => html`<button data-cmpgo="${l}" title="${tr("Starts on line {n} · click to jump there", { n: l })}"><i class="${n === badSvc ? "bad" : acts.get(n) && acts.get(n) !== "same" ? acts.get(n) : ""}"></i>${raw(cmpTile(tech(n)?.tech, tech(n), "xs"))}<span class="on" title="${n}">${n}</span><span class="ln">${tr("line {n}", { n: l })}</span></button>`).join("");
   cmpPlanDraw();
-  const tabs = $("cmp-tabs"); if (tabs) { $("cmp-acts").innerHTML = cmpActs(); const ft = tabs.querySelector('[data-cmptab="file"]'); ft.querySelector(".edot")?.remove(); if (d) ft.insertAdjacentHTML("beforeend", html`<span class="edot" title="${tr("Not applied")}"></span>`); }
+  const tabs = $("cmp-tabs"); if (tabs) { $("cmp-acts").innerHTML = cmpActs(); cmpTabDot("file", !!d); }
   // A note above it (the file gone, changed outside) moves it down: it still ends at the window's bottom.
   cmpFileSize();
 }
@@ -8293,11 +8417,31 @@ function cmpEvent(e) {
     const sig = JSON.stringify([e.projects, e.logos, e.error]);
     same = sig === cmp.listSig && !!cmp.list && !cmp.opening; cmp.listSig = sig;
     cmpHWait(false); cmpLogos(e.logos); cmp.list = e; $("n-compose").textContent = cmpCount() || ""; navTags();
+    // Prune unsaved variable drafts only on a real project list (not when a
+    // transient engine error sends projects: []). Also invalidate any in-flight
+    // Save or Read whose project was removed or moved to another directory.
+    if (!e.error) {
+      const liveKeys = new Set((e.projects || []).map((x) => cmpVarKey(x.name, x.dir || "")));
+      for (const k of [...cmp.varDrafts.keys()]) if (!liveKeys.has(k)) cmp.varDrafts.delete(k);
+      const moved = new Set();
+      if (cmp.varSaving && !liveKeys.has(cmp.varSaving.key)) { moved.add(cmp.varSaving.name); cmp.varSaving = null; }
+      if (cmp.varAsked && !liveKeys.has(cmp.varAsked)) { moved.add(cmp.varAsked.split("\0")[0]); cmp.varAsked = ""; cmp.varAsk = 0; }
+      if (moved.size) {
+        for (const name of moved) cmp.varCleared.set(name, cmp.varSeq);
+        cmp.varSeq++;
+      }
+    }
     // Asked for by name (a stale link, a file just opened) and not in the new list: it's gone.
     if (cmp.opening && !cmpProject(cmp.opening) && e.ask >= cmp.openFrom) { cmp.opening = null; toast("error", tr("That project is gone")); }
     // An open project notices outside changes: its file again, and (unedited) the plan again
     // when what runs changed.
     const p = cmp.open && cmpProject(cmp.open);
+    if (p && cmp.vars?.name === p.name && (cmp.vars._dir || "") !== (p.dir || "")) {
+      cmp.vars = null; cmp.varAsked = ""; cmp.varAsk = 0; cmp.varErr = "";
+      if (cmp.varSaving?.name === p.name) cmp.varSaving = null;
+      cmp.varCleared.set(p.name, cmp.varSeq);
+      cmp.varSeq++;
+    }
     if (p && cmp.file && !cmp.applying) {
       send("composefile", { name: cmp.open });
       const sig = JSON.stringify(p.containers.map((c) => [c.id, c.state]));
@@ -8330,7 +8474,7 @@ function cmpEvent(e) {
   }
   if (e.type === "composeaction" && ui.gacting.has(e.name)) { groupActed(e.name); render(); }
   if (e.type === "composeaction" && e.error) toast("error", tr("Couldn't change {name}: {error}", { name: e.name, error: e.error }));
-  else if (e.type === "composeaction" && e.removed) toast("ok", tr("Removed {name}", { name: e.name }));
+  else if (e.type === "composeaction" && e.removed) { cmpVarClear(e.name); toast("ok", tr("Removed {name}", { name: e.name })); }
   else if (e.type === "composerestored" && e.name === cmp.open) { if (e.error) toast("error", e.error === CMP_NO_FILE ? CMP_ERR.noFile() : e.error === CMP_NO_COMPOSE_FILE ? CMP_ERR.noComposeFile() : e.error); else { cmp.unapplied = null; cmp.file = null; cmp.key = ""; cmp.plan = null; } }
   else if (e.type === "composeplan" && e.name === cmp.open && e.seq === cmp.seq) {
     // The saved file runs as it says (put right by hand): no failed Apply is left to tell.
@@ -8339,18 +8483,63 @@ function cmpEvent(e) {
   }
   else if (e.type === "composelogs" && e.name === cmp.open) cmp.logs = e;
   else if (e.type === "composevars") {
-    cmp.varErr = e.error || "";
-    if (!e.error) {
-      cmp.vars = e;
-      if (cmp.varSaving) {
-        cmp.varSaving = false;
-        toast("ok", tr("Variables saved"));
-        // Saved values change what `up -d` would do: ask for the plan again,
-        // so its steps say what would be recreated and Apply can be pressed.
-        cmpPlanSoon();
+    const proj = cmpProject(e.name);
+    const hasAsk = e.ask != null;
+    // Reject any reply whose request was issued before the project was forgotten
+    // or moved, even if the reopened project has not read variables yet.
+    if (hasAsk && e.ask <= (cmp.varCleared.get(e.name) || 0)) return;
+    // Match pending Save independently of `cmpProject(e.name)` when `ask` is
+    // present (so a Save ack landing during a failed `composeprojects` refresh
+    // still completes), while refusing any Save whose project moved to another dir.
+    const projMatchesSave = !proj || cmpVarKey(e.name, proj.dir || "") === cmp.varSaving?.key;
+    const savedMine = !!cmp.varSaving && cmp.varSaving.name === e.name && projMatchesSave && (hasAsk ? cmp.varSaving.ask === e.ask : true);
+    const readMine = e.name === cmp.open && (!hasAsk || (!!cmp.varAsk && e.ask === cmp.varAsk && (!proj || cmp.varAsked === cmpVarKey(e.name, proj.dir || ""))));
+    // Every tagged reply must match either our outstanding Save or our active read.
+    if (hasAsk && !savedMine && !readMine) return;
+    const key = savedMine ? cmp.varSaving.key : cmpVarKey(e.name, proj?.dir || "");
+    const dir = proj?.dir ?? (savedMine ? cmp.varSaving.key.slice(e.name.length + 1) : "");
+    if (e.error) {
+      if (e.name === cmp.open) cmp.varErr = e.error;
+      if (savedMine) {
+        const saving = cmp.varSaving;
+        cmp.varSaving = null;
+        if (e.name === cmp.open && cmp.varDrafts.has(saving.key) && cmp.varDrafts.get(saving.key) === cmpVarSavedText()) {
+          cmp.varDrafts.delete(saving.key);
+        }
+        if (e.name === cmp.open && $("cmp-vars-ta")) cmpVarsDraw();
       }
     } else {
-      cmp.varSaving = false;
+      if (savedMine) {
+        const saving = cmp.varSaving;
+        cmp.varSaving = null;
+        if (e.name === cmp.open) {
+          cmp.varErr = "";
+          // A successful Save already carries the authoritative post-save state;
+          // drop any concurrent Read that raced with it so pre-save values can't
+          // overwrite what was just saved.
+          cmp.varAsk = 0;
+        }
+        if (cmp.vars?.name === e.name) cmp.vars = { ...e, _dir: dir };
+        if (!cmp.varDrafts.has(saving.key) || cmp.varDrafts.get(saving.key) === saving.text) {
+          cmp.varDrafts.delete(saving.key);
+        }
+        toast("ok", tr("Variables saved"));
+        // Saved values change what `up -d` would do: ask for the plan again
+        // when this project is open, so Apply reflects the saved values.
+        if (e.name === cmp.open) cmpPlanSoon();
+      }
+      if (e.name === cmp.open) {
+        cmp.vars = { ...e, _dir: dir };
+        if (!cmp.varSaving && cmp.varDrafts.has(key) && cmp.varDrafts.get(key) === cmpVarSavedText()) {
+          cmp.varDrafts.delete(key);
+        }
+        const ta = $("cmp-vars-ta");
+        if (ta && !cmp.varDrafts.has(key)) {
+          const want = cmpVarSavedText();
+          if (ta.value !== want) ta.value = want;
+        }
+        if (ta) cmpVarsDraw();
+      }
     }
   }
   else if (e.type === "composeapply" && cmp.applying?.name === e.name) {
@@ -8388,7 +8577,13 @@ function composeClick(t) {
   if (t("[data-cmpopenfile]")) send("composeopen");
   else if ((el = t("[data-gopen]"))) cmpOpen(el.dataset.gopen);
   else if ((el = t("[data-mfile]"))) cmpShowInFile(el.dataset.mfile, el.dataset.svc, +el.dataset.line || 0, el.dataset.vars);
-  else if ((el = t("[data-cmpforget]"))) { send("composeforget", { name: el.dataset.cmpforget }); if (cmp.open === el.dataset.cmpforget) { cmp.open = null; render(); } }
+  else if ((el = t("[data-cmpforget]"))) {
+    const name = el.dataset.cmpforget;
+    cmpVarClear(name);
+    cmp.drafts?.delete(name);
+    send("composeforget", { name });
+    if (cmp.open === name) { cmp.open = null; render(); }
+  }
   else if ((el = t("[data-cmpsf]"))) { cmp.sfilter = el.dataset.cmpsf; render(); }
   // A service with no container: its project's Services tab (its buttons and Share's cell are their own).
   else if ((el = t("tr[data-cmpsvc]")) && !t(".acts-row, .col-share")) { cmpOpen(el.dataset.cmpsvc); cmp.tab = "services"; render(); }
@@ -8408,7 +8603,27 @@ function composeClick(t) {
   else if ((el = t("[data-cmpgoto]"))) { const l = cmpLines($("cmp-ta")?.value || "").get(el.dataset.cmpgoto); if (l) cmpGoto(l); }
   else if (t("[data-cmpapply]")) cmpApply();
   else if (t("[data-cmpvarenable]")) setPref("composeVars", true);
-  else if (t("[data-cmpvarsave]")) { cmp.varSaving = true; cmp.varErr = ""; send("composevars", { name: cmp.open, value: { vars: cmpVarValues(), text: $("cmp-vars-ta")?.value || "" } }); }
+  else if (t("[data-cmpvarsave]")) {
+    const cur = cmpProject(cmp.open);
+    const key = cmpVarKey(cmp.open, cur?.dir || "");
+    if (cmp.varSaving && cmp.varSaving.key === key) return;
+    const text = $("cmp-vars-ta")?.value || "";
+    const ask = ++cmp.varSeq;
+    cmp.varSaving = { name: cmp.open, key, text, ask };
+    cmp.varAsk = ask;
+    cmp.varDrafts.set(key, text);
+    cmp.varErr = "";
+    send("composevars", { name: cmp.open, value: { vars: cmpVarValues(), text, ask } });
+    cmpVarsDraw();
+  }
+  else if (t("[data-cmpvardiscard]")) {
+    const cur = cmpProject(cmp.open);
+    cmp.varDrafts.delete(cmpVarKey(cmp.open, cur?.dir || ""));
+    cmp.varErr = "";
+    const ta = $("cmp-vars-ta");
+    if (ta) { ta.value = cmpVarSavedText(); cmpVarsDraw(); }
+    render();
+  }
   else if (t("[data-cmpdiscard]")) {
     cmp.drafts?.delete(cmp.open);
     cmp.draft = cmp.file?.text ?? null; cmp.plan = null; cmp.conflict = null; cmp.kept = null; cmp.key = "";
@@ -8853,8 +9068,14 @@ function stepTextSize(step) {
 }
 
 /* The containers made from an image: Docker won't remove an image while one
-   exists, running or not, since it couldn't start again without it. */
-const usersOf = (img) => ui.containers.filter((c) => c.ImageID === img.Id);
+   exists, running or not, since it couldn't start again without it.
+   Machines whose image also carries an internal kiri-machine-* tag do not block
+   untagging a user's own Docker tag on the same digest. */
+const hasMachineImageTag = (img) => (ui.allImages || []).some((x) => x.Id === img.Id && (x.RepoTags || []).some(isMachineImageTag));
+const usersOf = (img) => {
+  const skipMachines = hasMachineImageTag(img);
+  return ui.containers.filter((c) => c.ImageID === img.Id && !(skipMachines && typeof mIsGenuineMachine === "function" && mIsGenuineMachine(c)));
+};
 /* The containers a volume or network is in use by: a volume through a
    container's Mounts, a network by name or id in its NetworkSettings. */
 const volumeUsers = (v) => ui.containers.filter((c) => (c.Mounts || []).some((m) => m.Type === "volume" && m.Name === v.Name));
@@ -8906,12 +9127,15 @@ function runBtn(name) {
 
 /* Asks before something is deleted: `title` is the question, `note` what goes with it. */
 function confirmRemove(title, note, label, go, kind = "danger") {
+  document.querySelectorAll(".scrim[data-confirm-remove]").forEach((s) => (s._close ? s._close() : s.remove()));
   const scrim = document.createElement("div");
   scrim.className = "scrim";
+  scrim.dataset.confirmRemove = "1";
   scrim.innerHTML = html`<div class="dialog alert" role="alertdialog" aria-modal="true">${raw(alertIco(/^(Remove|Delete|Clear)/.test(label) || [tr("Remove"), tr("Delete"), tr("Clear")].some((w) => w && label.startsWith(w)) ? "remove" : "warn"))}<h3>${raw(title)}</h3>${note ? raw(`<p>${note}</p>`) : ""}
     <div class="row-end"><span></span><span><button class="btn" data-close>${tr("Cancel")}</button> <button class="btn ${kind}" data-go>${tr(label)}</button></span></div></div>`;
   document.body.append(scrim);
   const close = () => { scrim.remove(); document.removeEventListener("keydown", onKey); };
+  scrim._close = close;
   const onKey = (ev) => { if (ev.key === "Escape") close(); };
   document.addEventListener("keydown", onKey);
   scrim.addEventListener("click", (ev) => {
@@ -8934,6 +9158,10 @@ function ctrActed() {
     const c = ui.containers.find((x) => x.Id === id);
     if (!c || (a.action === "stop" ? c.State !== "running" && c.State !== "paused" : c.State + c.Status !== a.was)) { clearTimeout(a.t); ui.acting.delete(id); }
   }
+  for (const [id, t] of ui.starting) {
+    const c = ui.containers.find((x) => x.Id === id);
+    if (!c || c.State === "running" || c.State === "paused") { clearTimeout(t); ui.starting.delete(id); }
+  }
 }
 // The project's page, on its Compose file tab, at the service's line (or a notice's) once the file is there.
 function cmpShowInFile(project, svc, line = 0, vars = "") {
@@ -8952,14 +9180,15 @@ function containerAction(action, id) {
   if (action === "start") {
     // A start that never comes up stops rolling after a while; an error says why.
     clearTimeout(ui.starting.get(id));
-    ui.starting.set(id, setTimeout(() => { if (ui.starting.delete(id) && (ui.view === "containers" || ui.view === "compose")) render(); }, 20000));
-    if (ui.view === "containers" || ui.view === "compose") render();
+    ui.starting.set(id, setTimeout(() => { if (ui.starting.delete(id) && (ui.view === "containers" || ui.view === "compose" || ui.view === "machines")) render(); }, 20000));
+    if (ui.view === "containers" || ui.view === "compose" || ui.view === "machines") render();
   }
   const c = ui.containers.find((x) => x.Id === id), name = c ? cname(c) : short(id);
   const act = () => { if (action !== "start") ctrActing(action, id); send("container", { action, id }); };
   // kiri-k8s is Kiri's Kubernetes: stopping or removing it turns Kubernetes off.
-  if (isKiriK8s(c) && action === "stop") return confirmRemove(tr("Stop Kubernetes?"), tr("{k8s} is Kiri's Kubernetes cluster. Stopping it turns Kubernetes off, and its pods stop until it starts again.", { k8s: "<span class=\"mono\">kiri-k8s</span>" }), tr("Stop"), act);
-  if (isKiriK8s(c) && action === "remove") return confirmRemove(tr("Remove Kubernetes' container?"), tr("{k8s} is Kiri's Kubernetes cluster. Removing it turns Kubernetes off. The cluster's data stays in the {k8s} volume; Delete cluster in Settings → Kubernetes removes everything.", { k8s: "<span class=\"mono\">kiri-k8s</span>" }), tr("Remove"), act);
+  const k8sAct = () => { if (prefs.sideK8s === true) setPref("sideK8s", null); act(); };
+  if (isKiriK8s(c) && action === "stop") return confirmRemove(tr("Stop Kubernetes?"), tr("{k8s} is Kiri's Kubernetes cluster. Stopping it turns Kubernetes off, and its pods stop until it starts again.", { k8s: "<span class=\"mono\">kiri-k8s</span>" }), tr("Stop"), k8sAct);
+  if (isKiriK8s(c) && action === "remove") return confirmRemove(tr("Remove Kubernetes' container?"), tr("{k8s} is Kiri's Kubernetes cluster. Removing it turns Kubernetes off. The cluster's data stays in the {k8s} volume; Delete cluster in Settings → Kubernetes removes everything.", { k8s: "<span class=\"mono\">kiri-k8s</span>" }), tr("Remove"), k8sAct);
   if (action !== "remove") return act();
   const up = c && (c.State === "running" || c.State === "paused");
   confirmRemove(tr("Remove {name}?", { name: esc(name) }), up ? tr("It's stopped and deleted, with its files and unnamed volumes. Named volumes stay.") : tr("It's deleted, with its files and unnamed volumes. Named volumes stay."), tr("Remove"), act);
@@ -10815,7 +11044,7 @@ function positionToasts() {
   const host = $("toasts");
   if (!host) return;
   let top = Infinity;
-  for (const el of [document.querySelector("#updcard .updcard"), $("ctxcard")]) {
+  for (const el of [document.querySelector("#updcard .updcard"), $("ctxcard"), ...document.querySelectorAll(".impstrip")]) {
     if (!el || el.hidden) continue;
     const r = el.getBoundingClientRect();
     if (r.height > 0 && r.top < top) top = r.top;
@@ -10829,9 +11058,45 @@ function appendToast(el) {
 }
 window.addEventListener("resize", positionToasts);
 
+function toastInlineHtml(text) {
+  return esc(String(text || "")).replace(/`([^`\n]+)`/g, '<code class="tcode">$1</code>');
+}
+function toastSummary(text) {
+  const s = String(text || "").trim().replace(/\s+/g, " ");
+  const cps = Array.from(s);
+  if (cps.length <= 180) return s;
+  let inCode = false, firstBreak = -1;
+  for (let i = 0; i < Math.min(cps.length - 1, 180); i++) {
+    if (cps[i] === "`") { inCode = !inCode; continue; }
+    if (!inCode && (cps[i] === "." || cps[i] === ";") && cps[i + 1] === " " && i >= 36) {
+      firstBreak = i;
+      break;
+    }
+  }
+  if (firstBreak >= 36) return cps.slice(0, firstBreak + 1).join("");
+  let end = 164, lastSpace = -1, openCodeAt = -1;
+  inCode = false;
+  for (let i = 0; i < Math.min(cps.length, 164); i++) {
+    if (cps[i] === "`") {
+      inCode = !inCode;
+      if (inCode) openCodeAt = i;
+    } else if (!inCode && cps[i] === " ") {
+      lastSpace = i;
+    }
+  }
+  if (inCode) {
+    if (openCodeAt > 0) return `${cps.slice(0, openCodeAt).join("").trimEnd()}…`;
+    const inner = cps.slice(1, end - 1).join("").trimEnd();
+    return inner ? `\`${inner}…\`` : "…";
+  }
+  if (lastSpace > 60) end = lastSpace;
+  return `${cps.slice(0, end).join("").trimEnd()}…`;
+}
+
 /* `open`: a container the toast is about; View opens its page. */
 function toast(kind, text, op, open, act, why) {
-  const error = kind === "error", ms = error ? (op ? 10000 : 6000) : act ? 8000 : 3500;
+  const error = kind === "error", longErr = error && Array.from(String(text || "").trim().replace(/\s+/g, " ")).length > 180;
+  const ms = error ? (op || longErr ? 10000 : 6000) : act ? 8000 : 3500;
   let errKey = "";
   if (error && !op && !open && !why) {
     errKey = toastErrorKey(text);
@@ -10845,11 +11110,16 @@ function toast(kind, text, op, open, act, why) {
   el.style.setProperty("--life", `${ms}ms`);
   el.innerHTML = `<div class="yard" aria-hidden="true"><i></i><i></i><i class="box"></i><span class="tick">${error ? CROSS : TICK}</span></div>
     <div class="txt"></div><div class="life"></div>`;
-  el.querySelector(".txt").textContent = text;
-  if (error && op) {
+  const shown = longErr ? toastSummary(text) : String(text || "");
+  el.querySelector(".txt").innerHTML = toastInlineHtml(shown);
+  if (error && (op || longErr)) {
     el.querySelector(".txt").insertAdjacentHTML("beforeend", `<div class="dg-tacts"><button class="lnk" data-tdetails>${tr("Details")}</button><button class="lnk" data-tcopy>${tr("Copy")}</button></div>`);
-    el.querySelector("[data-tdetails]").addEventListener("click", () => { el.remove(); detailsDialog(text, op); });
-    el.querySelector("[data-tcopy]").addEventListener("click", (ev) => { dg.copyOp = op; dg.copyText = text; send("diaglogs", { name: "", id: op, value: { errors: false, n: 200 } }); copiedBtn(ev.target.closest("button")); });
+    el.querySelector("[data-tdetails]").addEventListener("click", () => { el.remove(); detailsDialog(text, op || ""); });
+    el.querySelector("[data-tcopy]").addEventListener("click", (ev) => {
+      if (op) { dg.copyOp = op; dg.copyText = text; send("diaglogs", { name: "", id: op, value: { errors: false, n: 200 } }); }
+      else send("copy", { name: text });
+      copiedBtn(ev.target.closest("button"));
+    });
   }
   // An error has no View, except a Run that failed: See why opens it.
   if (open && !op && (!error || why)) {
@@ -11742,6 +12012,7 @@ function diagClick(t) {
 function showDiag(op, crash) {
   prefs.tab = "diagnostics";
   if (op) { dg.op = op; dg.follow = false; dg.find = ""; dg.level = ""; dg.part = ""; }
+  else if (!crash && dg.op) { dg.op = ""; dg.lines = null; }
   if (crash) dg.open.add(crash);
   show("settings");
   requestAnimationFrame(() => (op ? $("dg-log") : document.querySelector(".dg-crashes"))?.scrollIntoView({ block: "nearest" }));
@@ -11819,14 +12090,17 @@ function crashCardAction(a, el) {
 /* An error's Details: the lines its action logged, in the window and the engine. */
 let dt = null;
 function detailsDialog(text, op) {
-  const cut = text.indexOf(": ");
-  dt = { op, title: cut > 0 ? text.slice(0, cut) : tr("Something went wrong"), why: cut > 0 ? text.slice(cut + 2) : text, lines: null, state: "", id: "", error: "" };
+  $("dt")?._close?.();
+  const s = String(text || ""), cut = s.indexOf(": ");
+  const hasTitleSplit = cut > 0 && cut <= 80;
+  dt = { op: op || "", title: hasTitleSplit ? s.slice(0, cut) : tr("Something went wrong"), why: hasTitleSplit ? s.slice(cut + 2) : s, lines: op ? null : [], state: "", id: "", error: "" };
   const scrim = document.createElement("div");
   scrim.className = "scrim"; scrim.id = "dt";
   document.body.append(scrim);
   drawDetails();
-  send("diaglogs", { name: "", id: op, value: { errors: false, n: 200 } });
+  if (op) send("diaglogs", { name: "", id: op, value: { errors: false, n: 200 } });
   const close = () => { scrim.remove(); dt = null; document.removeEventListener("keydown", onKey); };
+  scrim._close = close;
   const onKey = (ev) => { if (ev.key === "Escape") close(); };
   document.addEventListener("keydown", onKey);
   scrim.addEventListener("click", (ev) => {
@@ -11835,10 +12109,10 @@ function detailsDialog(text, op) {
     if (!b) return;
     const a = b.dataset.dt;
     if (a === "close") close();
-    else if (a === "copy") { send("copy", { name: [text, ...(dt.lines || []).map(dgPlain)].join("\n") }); copiedBtn(b); }
+    else if (a === "copy") { send("copy", { name: dt?.op ? [s, ...(dt.lines || []).map(dgPlain)].join("\n") : s }); copiedBtn(b); }
     else if (a === "copyid") { send("copy", { name: dt.id }); copiedBtn(b); }
     else if (a === "send") { Object.assign(dt, { state: "busy", error: "" }); send("diagsend", { value: { containers: false } }); drawDetails(); }
-    else if (a === "diag") { close(); showDiag(op); }
+    else if (a === "diag") { const opId = dt?.op || ""; close(); showDiag(opId); }
   });
   scrim.querySelector('[data-dt="close"].primary')?.focus();
 }
@@ -11849,12 +12123,14 @@ function drawDetails() {
   let parts = [...new Set((dt.lines || []).map((l) => (DG_PART[l.part] && tr(DG_PART[l.part])) || esc(l.part || "")))].join(tr(" and "));
   // Lowercase in a sentence, but German nouns keep their capital.
   if (LANG !== "de") parts = parts.toLowerCase();
+  const whyText = dt.why ? dt.why[0].toUpperCase() + dt.why.slice(1) : "";
+  const hasOp = !!dt.op;
   scrim.innerHTML = `<div class="dialog dt-dialog" role="dialog" aria-modal="true" aria-labelledby="dt-t">
-    <div class="dt-head"><span class="ic">${dgIcon("xcircle")}</span><h3 id="dt-t">${esc(dt.title)}</h3><p>${esc(dt.why[0].toUpperCase() + dt.why.slice(1))}</p>
+    <div class="dt-head"><span class="ic">${dgIcon("xcircle")}</span><h3 id="dt-t">${esc(dt.title)}</h3><p>${toastInlineHtml(whyText)}</p>
       <button class="close" data-dt="close" aria-label="${tr("Close")}">${UPD_ICON.x}</button></div>
-    <div class="dt-meta">${dt.lines?.[0] ? `<span>${esc(dgWhen(dt.lines[0].time))}</span>` : ""}<span>${tr("Action {op}", { op: `<span class="mono">${esc(dt.op)}</span>` })}</span>
+    ${hasOp ? `<div class="dt-meta">${dt.lines?.[0] ? `<span>${esc(dgWhen(dt.lines[0].time))}</span>` : ""}<span>${tr("Action {op}", { op: `<span class="mono">${esc(dt.op)}</span>` })}</span>
       <span>${dt.lines ? (n ? trn(n, "{n} log line from the {parts}", "{n} log lines from the {parts}", { parts }) : trn(n, "{n} log line", "{n} log lines")) : tr("Reading the log…")}</span></div>
-    <div class="dt-body"><div class="dg-log" role="log" aria-label="${tr("Log lines for this action")}">${!dt.lines ? `<div class="dg-empty">${tr("Reading the log…")}</div>` : n ? dt.lines.map(dgRow).join("") : `<div class="dg-empty">${tr("This action left no log lines.")}</div>`}</div></div>
+    <div class="dt-body"><div class="dg-log" role="log" aria-label="${tr("Log lines for this action")}">${!dt.lines ? `<div class="dg-empty">${tr("Reading the log…")}</div>` : n ? dt.lines.map(dgRow).join("") : `<div class="dg-empty">${tr("This action left no log lines.")}</div>`}</div></div>` : ""}
     <div class="dt-foot"><button class="lnk" data-dt="diag">${tr("Show in Diagnostics")}</button>
       ${dt.error ? `<span class="err">${tr("Couldn't send it: {error}", { error: esc(dt.error) })}</span>` : ""}
       ${dt.state === "sent" ? `<span class="ok">${dgIcon("checkcircle")}${tr("Sent as {id}", { id: `<span class="mono">${esc(dt.id)}</span>` })}</span>${btn(`${dgIcon("copy")}${tr("Copy ID")}`, 'data-dt="copyid"')}`
@@ -11867,7 +12143,7 @@ function drawDetails() {
 function diagEvent(e) {
   switch (e.type) {
     case "diaglogs":
-      if (dt && e.op === dt.op && !e.part) { dt.lines = e.lines || []; drawDetails(); }
+      if (dt?.op && e.op === dt.op && !e.part) { dt.lines = e.lines || []; drawDetails(); }
       if (dg.copyOp && e.op === dg.copyOp) { send("copy", { name: [dg.copyText, ...(e.lines || []).map(dgPlain)].join("\n") }); dg.copyOp = ""; }
       if (e.part === dg.part && e.op === dg.op) { dg.lines = e.lines || []; drawDiagLog(); }
       break;
@@ -11924,8 +12200,8 @@ window.kiri = {
         // rest of the builder (its image, its cache volume) in Images and Volumes.
         // A plugin's own container is the plugin, not one of yours: it shows under the plugin in Settings › Plugins.
         const hadK8sNode = !!k8sNode();
-        ui.allContainers = (e.containers || []).filter((c) => !c.Labels?.["io.kiri.probe"] && !isBuildWorker(c)); splitPluginCtrs(true); oomCheck(); starCheck(); ui.builderImage = (e.images || []).find(isBuilderImage) || null; ui.builderVolume = (e.volumes || []).find(isBuilderVolume) || null;
-        ui.images = (e.images || []).filter((i) => !isBuilderImage(i)); ui.volumes = (e.volumes || []).filter((v) => !isBuilderVolume(v)); ui.networks = e.networks || [];
+        ui.allContainers = (e.containers || []).filter((c) => !c.Labels?.["io.kiri.probe"] && !isBuildWorker(c)); splitPluginCtrs(true); oomCheck(); starCheck(); ui.allImages = e.images || []; ui.builderImage = ui.allImages.find(isBuilderImage) || null; ui.builderVolume = (e.volumes || []).find(isBuilderVolume) || null;
+        ui.images = ui.allImages.filter((i) => !isBuilderImage(i) && !isMachineImage(i)).map(stripMachineTags); ui.volumes = (e.volumes || []).filter((v) => !isBuilderVolume(v)); ui.networks = e.networks || [];
         if (!kept("volumes").length) { ui.volSizes = {}; ui.volSizesKey = ""; ui.volSizesAt = 0; ui.volSizesInFlight = 0; ui.volSizesLoading = false; }
         else if (ui.view === "volumes") requestVolumeSizes();
         shPublished(); ctrActed(); groupActed();
@@ -11934,7 +12210,6 @@ window.kiri = {
         k8sSide();
         if (ui.view === "compose") cmpAsk();
         render();
-        if (Array.isArray(e.containers) && (e.containers.length > 0 || ui.vm === "running")) pruneTermHistories();
         paintEngine();
         if (ui.openAfter && ui.containers.some((c) => c.Id === ui.openAfter)) { openDetail(ui.openAfter); ui.openAfter = null; openedTab(); }
         break;
@@ -11993,8 +12268,9 @@ window.kiri = {
         break;
       case "removed": if (!batchHas("images", e.name)) removedToast(e); break;
       // ⌘+ / ⌘− / ⌘0 size the terminal's text while it has the focus.
-      case "textsize": if (htHasFocus()) htStep(e.step); else stepTextSize(e.step); break;
+      case "textsize": if (htHasFocus() || ctHasFocus()) htStep(e.step); else stepTextSize(e.step); break;
       case "term": htOn(e); break;
+      case "cterm": ctOn(e); break;
       case "closekey": htCloseKey(); break;
       case "vmrestarted": if (e.ok) { ui.resSaved = false; ui.vmNetSaved = false; } if (ui.restarting?.kind === "vm") stopRestartOverlay(); if (ui.view === "settings") render(); break;
       case "enginerestarted": if (ui.restarting?.kind === "engine") stopRestartOverlay(); if (!e.error) engineToast(e); break;
@@ -12277,7 +12553,7 @@ window.kiri = {
           // Save and start: the environment is in; start it if the engine didn't.
           const fx = ui.detail.fixing;
           if (fx && !fx.started && e.info?.Config?.Env?.some((v) => v.startsWith(`${fx.name}=`))) { fx.started = true; if (!e.info.State?.Running) send("container", { action: "start", id: e.id }); }
-          render(); setPrompt();
+          render();
         }
         break;
       case "needs": gotNeeds(e); break;
@@ -12296,7 +12572,13 @@ window.kiri = {
         runTipFailed(e.id);
         break;
       }
-      case "startfailed": ui.startErr[e.id] = e.error || ""; if (ui.detail?.id === e.id) render(); break;
+      case "startfailed": {
+        ui.startErr[e.id] = e.error || "";
+        const st = ui.starting.get(e.id);
+        if (st !== undefined) { clearTimeout(st); ui.starting.delete(e.id); }
+        if (ui.detail?.id === e.id || ui.view === "containers" || ui.view === "compose" || ui.view === "machines") render();
+        break;
+      }
       case "removefailed": {
         const a = ui.acting.get(e.id);
         if (a) { clearTimeout(a.t); ui.acting.delete(e.id); }
@@ -12308,14 +12590,12 @@ window.kiri = {
       case "stats-end": if (ui.detail?.id === e.id) ui.detail.statsOn = false; break;
       case "logs": if (ui.detail?.id === e.id) addLogs(e.parts); break;
       case "logs-end": if (ui.detail?.id === e.id) { appendLogEnd(logEl, tr("— the log stream ended —"), ui.detail.logNewest); ui.detail.logsOn = false; } break;
-      case "exec-out": if (ui.detail?.id === e.id) streamExec(e); break;
-      case "exec": if (ui.detail?.id === e.id) finishExec(e); break;
       case "files": if (ui.detail?.name === e.name) { Object.assign(ui.detail.files, { path: e.path, entries: e.entries, error: e.error, loading: false }); render(); } break;
       case "preview": if (ui.detail?.name === e.name && ui.detail.files.selected === e.path) { ui.detail.files.preview = e; render(); } break;
       case "fonts": fontLists.families = e.families || []; fontLists.mono = e.mono || []; if (ui.view === "settings") render(); if (!htQ(".htpop").hidden) htFontMenu(); break;
       case "about": about = e; if (ui.view === "settings") render(); break;
       case "k8s": case "k8sop": case "k8slogs": case "k8slogs-end": k8sOn(e); break;
-      case "machineinfo": case "machineprogress": case "machinefail": case "machineready": case "machineupdated": case "machinepicked": case "machineports": case "machinessh": case "machinesshask":
+      case "machineinfo": case "machineprogress": case "machinefail": case "machineready": case "machineupdated": case "machinepicked": case "machineconfigloaded": case "machineports": case "machinessh": case "machinesshask": case "machinesnapshots": case "machineexported":
         if (typeof machinesOn === "function") machinesOn(e);
         break;
     }
@@ -12459,9 +12739,7 @@ $("ws-split").addEventListener("click", (ev) => {
   else if ((el = t("[data-ap-side]"))) {
     const k = el.dataset.apSide;
     if (k === "k8s") {
-      const shown = !($("k8s-nav")?.hidden ?? true);
-      setPref("sideK8s", !shown);
-      k8sSide();
+      setPref("sideK8s", !k8sSideVisible());
     } else if (k === "machines") {
       setPref("sideMachines", prefs.sideMachines === false);
     } else if (k === "usb") {
@@ -12665,6 +12943,7 @@ $("gq").addEventListener("keydown", (ev) => {
   if (ev.key === "Escape") { ev.target.value = ""; ui.filter = ""; ev.target.blur(); render(); }
 });
 document.addEventListener("keydown", (ev) => {
+  if (ev.defaultPrevented || ev.target.closest?.(".xterm")) return;
   if ((WIN ? ev.ctrlKey : ev.metaKey) && !ev.altKey && !ev.shiftKey && (ev.key.toLowerCase() === "k" || ev.key.toLowerCase() === "f")) {
     ev.preventDefault();
     // In a container's logs, ⌘F finds in the logs.
@@ -12768,11 +13047,17 @@ function k8sSettings() {
 const SIDE_WORDS = { start: "Starting", stop: "Stopping", set: "Starting", deletecluster: "Deleting" };
 /* i18n */ void [tr("Starting"), tr("Stopping"), tr("Deleting")];
 /* The group's status line: from the container list, so it never wakes the VM. */
+function k8sSideVisible() {
+  const node = k8sNode();
+  const running = ui.vm !== "stopped" && (node ? node.State === "running" : k8s.state === "running");
+  return prefs.sideK8s === true || (prefs.sideK8s !== false && !!(k8s.op || running)) || k8s.op === "start";
+}
+
 function k8sSide() {
   const el = $("k8s-side"), node = k8sNode();
   if (!el) return;
   const running = ui.vm !== "stopped" && (node ? node.State === "running" : k8s.state === "running");
-  const visible = prefs.sideK8s === true || (prefs.sideK8s !== false && !!(k8s.op || running)) || k8s.op === "start";
+  const visible = k8sSideVisible();
   const lbl = $("k8s-label"), nav = $("k8s-nav");
   if (lbl) lbl.hidden = !visible;
   if (nav) nav.hidden = !visible;
@@ -12870,6 +13155,7 @@ function k8sOn(e) {
 function k8sDo(op, value) {
   if (k8s.op) return;
   if (op === "start" && prefs.sideK8s === false) setPref("sideK8s", null);
+  if ((op === "stop" || op === "deletecluster") && prefs.sideK8s === true) setPref("sideK8s", null);
   Object.assign(k8s, { op, opAt: Date.now(), opLine: op === "start" ? tr("Starting Kubernetes…") : tr(OP_WORDS[op]) });
   if (op === "set" && (k8sNode()?.State === "running" || k8s.state === "running")) {
     startRestartOverlay("k8s", esc(tr("Kiri's Kubernetes cluster")), tr("Restarting…"));
@@ -15510,11 +15796,12 @@ function renderSplitList(v) {
     const off = items.filter((x) => x.State !== "running" && x.State !== "paused");
     const grp = (id, lbl, xs) => !xs.length ? "" : `<div class="sp-group" data-key="grp:${id}" role="presentation"><span>${lbl}</span><span>${xs.length}</span></div>` + xs.map((x) => {
       const nm = cname(x), run = x.State === "running" || x.State === "paused", dom = run ? localUrl(x, nm) : "";
-      const sub = dom && x.Ports?.length ? esc(dom.replace(/^https?:\/\//, "")) : esc(refLabel(x.Image));
+      const bw = ctrBusyWord(x), roll = (a) => (ui.acting.get(x.Id)?.action === a ? " rolling" : ""), starting = !run && ui.starting.has(x.Id);
+      const sub = bw ? esc(bw) : (dom && x.Ports?.length ? esc(dom.replace(/^https?:\/\//, "")) : esc(refLabel(x.Image)));
       const failed = x.State === "dead" || /Exited \([1-9]/.test(x.Status || "");
-      const dot = x.State === "running" ? "running" : x.State === "paused" ? "paused" : failed ? "failed" : "";
-      const acts = (run ? actBtn("stop", tr("Stop"), `data-c="stop" data-id="${esc(x.Id)}"`, "halt") : actBtn("play", tr("Start"), `data-c="start" data-id="${esc(x.Id)}"`, "go"))
-        + (isKiriK8s(x) ? "" : actBtn("trash", tr("Remove"), `data-c="remove" data-id="${esc(x.Id)}"`, "danger"));
+      const dot = bw ? "paused" : x.State === "running" ? "running" : x.State === "paused" ? "paused" : failed ? "failed" : "";
+      const acts = (run ? actBtn("stop", tr("Stop"), `data-c="stop" data-id="${esc(x.Id)}"`, `halt${roll("stop")}`) : actBtn("play", starting ? tr("Starting…") : tr("Start"), `data-c="start" data-id="${esc(x.Id)}"`, starting ? "go rolling" : "go"))
+        + (isKiriK8s(x) ? "" : actBtn("trash", tr("Remove"), `data-c="remove" data-id="${esc(x.Id)}"`, `danger${roll("remove")}`));
       return row(x.Id, tile(x.icon, "cube"), esc(nm), sub, dot, acts);
     }).join("");
     out += grp("up", tr("Running"), up) + grp("off", tr("Stopped"), off);
@@ -15527,10 +15814,11 @@ function renderSplitList(v) {
       out += row(`proj:${g.name}`, `<div class="tile cmp">${svgOf("compose")}</div>`, esc(g.name), esc(pSub), pDot, pActs);
       for (const x of g.cs) {
         const nm = cname(x), run = x.State === "running" || x.State === "paused", dom = run ? localUrl(x, nm) : "";
-        const sub = dom && x.Ports?.length ? esc(dom.replace(/^https?:\/\//, "")) : esc(refLabel(x.Image));
+        const bw = ctrBusyWord(x), roll = (a) => (ui.acting.get(x.Id)?.action === a ? " rolling" : ""), starting = !run && ui.starting.has(x.Id);
+        const sub = bw ? esc(bw) : (dom && x.Ports?.length ? esc(dom.replace(/^https?:\/\//, "")) : esc(refLabel(x.Image)));
         const failed = x.State === "dead" || /Exited \([1-9]/.test(x.Status || "");
-        const dot = x.State === "running" ? "running" : x.State === "paused" ? "paused" : failed ? "failed" : "";
-        const acts = run ? actBtn("stop", tr("Stop"), `data-c="stop" data-id="${esc(x.Id)}"`, "halt") : actBtn("play", tr("Start"), `data-c="start" data-id="${esc(x.Id)}"`, "go");
+        const dot = bw ? "paused" : x.State === "running" ? "running" : x.State === "paused" ? "paused" : failed ? "failed" : "";
+        const acts = run ? actBtn("stop", tr("Stop"), `data-c="stop" data-id="${esc(x.Id)}"`, `halt${roll("stop")}`) : actBtn("play", starting ? tr("Starting…") : tr("Start"), `data-c="start" data-id="${esc(x.Id)}"`, starting ? "go rolling" : "go");
         out += row(`ctr:${x.Id}`, tile(x.icon, "cube"), esc(nm), sub, dot, acts, "sp-child");
       }
     }
@@ -17133,6 +17421,7 @@ function htSetFs(v, quiet) {
   const fs = Math.max(HT_FS.min, Math.min(HT_FS.max, v));
   if (fs !== htFs()) { prefs.termFs = fs; send("setpref", { name: "termFs", value: fs }); }
   for (const p of ht.panes.values()) if (p.term) p.term.options.fontSize = fs;
+  if (ct.term) { ct.term.options.fontSize = fs; ctQueueFit(); }
   htQ("input[type=range]").value = fs;
   htQ(".htfsv").textContent = `${fs} px`;
   htQueueFit();
@@ -17146,6 +17435,7 @@ function htApply() {
   htEl.style.setProperty("--ht-unzoom", String(1 / (Number(prefs.scale) || 1)));
   const theme = htTheme(), font = htFont();
   for (const p of ht.panes.values()) if (p.term) { p.term.options.theme = theme; p.term.options.fontFamily = font; }
+  ctApply();
   htQueueFit();
 }
 window.htApply = htApply;
@@ -17193,7 +17483,7 @@ htQ(".htfind input").addEventListener("keydown", (ev) => {
 function htPaste(id, text) {
   const p = htPane(id);
   if (!p?.term || !text || p.exited) return;
-  const lines = text.replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n").length;
+  const lines = text.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n").length;
   if (lines < 2) return p.term.paste(text);
   p.el.querySelector(".htask")?.remove();
   const ask = document.createElement("div");
@@ -17203,7 +17493,11 @@ function htPaste(id, text) {
   p.el.append(ask);
   const done = (yes) => { ask.remove(); if (yes) p.term.paste(text); p.term.focus(); };
   ask.addEventListener("click", (ev) => { const b = ev.target.closest("[data-htask]"); if (b) done(b.dataset.htask === "yes"); });
-  ask.addEventListener("keydown", (ev) => { ev.stopPropagation(); if (ev.key === "Escape") done(false); else if (ev.key === "Enter") done(true); });
+  ask.addEventListener("keydown", (ev) => {
+    ev.stopPropagation();
+    if (ev.key === "Escape") { ev.preventDefault(); done(false); }
+    else if (ev.key === "Enter" && !ev.target.closest("button")) { ev.preventDefault(); done(true); }
+  });
   ask.querySelector('[data-htask="yes"]').focus();
 }
 function htCopy(p) {
@@ -17398,6 +17692,10 @@ function htOn(e) {
     if (ht.wantTab) { const want = ht.wantTab; ht.wantTab = false; htNewTab(want === true ? undefined : want); }
     return;
   }
+  if (e.ev === "paste" && typeof e.id === "string" && e.id.startsWith("ct:")) {
+    if (ct.sid && e.id === `ct:${ct.sid}`) ctPaste(e.text || "");
+    return;
+  }
   if (e.ev === "paste" && e.id === "__field") {
     const el = ctxPasteField;
     ctxPasteField = null;
@@ -17440,6 +17738,7 @@ function htStatusItem() {
 htApply();
 // Shells from before a reload have nothing on screen any more.
 send("term", { name: "closeall" });
+send("cterm", { name: "closeall" });
 
 /*MACHINES_JS*/
 /*PLUGINS_JS*/

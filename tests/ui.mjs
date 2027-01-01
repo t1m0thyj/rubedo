@@ -136,6 +136,26 @@ const tests = {
     await opens(SELF);
   },
 
+  async "a container's Terminal tab is a shell in it"({ open }) {
+    const page = await open("#/containers/cache/terminal"), has = (t) => page.shows(t, ".term");
+    const type = async (text) => { await page.run(() => ct.term.focus()); await page.send("Input.insertText", { text }); };
+    const enter = () => page.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
+    await has("shell$");
+    assert.deepEqual([...docker.shells.values()], ["c".repeat(64)]);
+    await type("hello");
+    await has("shell$ hello");
+    await page.click('[data-dtab="overview"]');
+    await page.click('[data-dtab="terminal"]');
+    await has("shell$ hello"); // The same one.
+    await enter();
+    await type("exit");
+    await enter();
+    await has("Shell exited");
+    await page.click("[data-ctreconnect]");
+    await page.until("a new shell", () => /shell\$/.test(document.querySelector(".term").textContent) && !/hello|exited/.test(document.querySelector(".term").textContent));
+    assert.equal(docker.shells.size, 2);
+  },
+
   async "a project's compose file is edited and applied"({ open }) {
     const page = await open("#/compose/shop/file"), edited = COMPOSE_FILE.replace("nginx:latest", "nginx:1.29");
     await page.until("the file", (t) => document.getElementById("cmp-ta")?.value === t, COMPOSE_FILE);

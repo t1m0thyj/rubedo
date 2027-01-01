@@ -68,7 +68,7 @@
       if (this._gone) return w.destroy();
       this._w = w;
       // wterm takes the focus as it starts; only the pane it opened in may have it.
-      if (before && before !== document.body && !before.closest(".htpane")) before.focus();
+      if (before && before !== document.body && !before.closest(".htpane, .term")) before.focus();
       this._sized(w.cols, w.rows);
       for (const [d, cb] of this._early.splice(0)) { w.write(d); cb?.(); }
     }

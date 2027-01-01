@@ -28,8 +28,6 @@ const PATCHES: &[(&str, &str, &str)] = &[
     ("variables: why they can't be read", "return setHTML(el, `<p>${cmpSpin()}</p>`);\n  }", "return setHTML(el, cmp.varErr ? `<p class=\"warn\">${esc(cmp.varErr)}</p>` : `<p>${cmpSpin()}</p>`);\n  }"),
     ("variables: read again with the project", "cmp.map = { z: null, focus, q: \"\" };\n  send(\"composefile\"", "cmp.map = { z: null, focus, q: \"\" };\n  cmp.vars = null; cmp.varAsked = cmp.varErr = \"\";\n  send(\"composefile\""),
     // The tab is drawn again at every change to a container.
-    ("variables: keep what's typed", "  ta.value = typeof cmp.vars.text === \"string\"", "  ta.value = typeof cmp.vars.draft === \"string\" ? cmp.vars.draft : typeof cmp.vars.text === \"string\""),
-    ("the same, as it's typed", "  const ta = $(\"cmp-vars-ta\"); if (!ta) return;\n  $(\"cmp-vars-pre\").innerHTML", "  const ta = $(\"cmp-vars-ta\"); if (!ta) return;\n  if (cmp.vars) cmp.vars.draft = ta.value;\n  $(\"cmp-vars-pre\").innerHTML"),
     // Keys: Ctrl or ⌘, as the visitor's computer has it. Ctrl+F stays the browser's own outside logs.
     (
         "find",
@@ -40,7 +38,7 @@ const PATCHES: &[(&str, &str, &str)] = &[
     ("the sidebar's key", "if ((WIN ? ev.ctrlKey : ev.metaKey) && !ev.altKey && !ev.shiftKey && ev.key.toLowerCase() === \"b\"", "if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && ev.key.toLowerCase() === \"b\""),
     // Browsers keep Ctrl+Shift+T and Ctrl+Shift+W for themselves.
     ("terminal tab keys", "{ toggle: \"F4\", zin: \"Ctrl+=\", zout: \"Ctrl+−\", z0: \"Ctrl+0\", newtab: \"Ctrl+Shift+T\", close: \"Ctrl+Shift+W\",", "{ toggle: \"F4\", zin: \"Ctrl+=\", zout: \"Ctrl+−\", z0: \"Ctrl+0\", newtab: \"Alt+Shift+T\", close: \"Alt+Shift+W\","),
-    ("the same, pressed", "  if (WIN || LINUX) {\n    if (ev.ctrlKey && ev.shiftKey && !ev.altKey) {", "  if (ev.altKey && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && (ev.code === \"KeyT\" || ev.code === \"KeyW\")) return ev.code === \"KeyT\" ? \"newtab\" : \"close\";\n  if (WIN || LINUX) {\n    if (ev.ctrlKey && ev.shiftKey && !ev.altKey) {"),
+    ("the same, pressed", "  if (WIN || LINUX) {\n    if (ev.ctrlKey && ev.shiftKey && !ev.altKey) {\n      const a = {", "  if (ev.altKey && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && (ev.code === \"KeyT\" || ev.code === \"KeyW\")) return ev.code === \"KeyT\" ? \"newtab\" : \"close\";\n  if (WIN || LINUX) {\n    if (ev.ctrlKey && ev.shiftKey && !ev.altKey) {\n      const a = {"),
     ("insecure registries and mirrors are in dockerd's own daemon.json", "${regListPane(\"insecure\")}${regListPane(\"mirrors\")}</div>` : curTab === \"kubernetes\"", "</div>` : curTab === \"kubernetes\""),
     ("where a sign-in goes", "${tr(\"Signed in to a registry, Kiri pulls its private images, and docker uses the same sign-in.\")}", "Signed in to a registry, Rubedo pulls its private images. A sign-in made here is forgotten when this tab closes. For one that lasts, use docker login on the Docker host and mount its folder, as Rubedo's user guide says."),
     ("signing in to registries works", "const loginsOn = () => ui.loginsOn === true;", "const loginsOn = () => true;"),
@@ -84,9 +82,6 @@ const PATCHES: &[(&str, &str, &str)] = &[
     ("the same, on its page", "c.KiriFinishedAt ? tr(\"{time} ago, when the VM's {mem} ran out.\", { time: since(c.KiriFinishedAt), mem: memText(ui.mem?.ceiling || 0) }) : tr(\"when the VM's {mem} ran out.\", { mem: memText(ui.mem?.ceiling || 0) })", "`${c.KiriFinishedAt ? `${tr(\"{time} ago\", { time: since(c.KiriFinishedAt) })}. ` : \"\"}It reached its memory limit, or the Docker host ran out.`"),
     ("the same, as it happens", "tr(\"and was stopped. The VM has {mem}.\", { mem: memText(ui.mem?.ceiling || 0) })", "\"and was stopped: it reached its memory limit, or the Docker host ran out.\""),
     ("the same, for the host", "tr(\"Slow because the VM is out of memory\")", "\"Slow because the Docker host is out of memory\""),
-    // Kiri has two functions named spark. The second, the cubes' twinkle, replaced the one that draws the live charts, so they stayed blank.
-    ("live charts: the twinkle's own name", "function spark() {", "function twinkle() {"),
-    ("the same, where it's called", "++beats % 5 === 0) spark();", "++beats % 5 === 0) twinkle();"),
     // The place shown is in the address (ui/web/bridge.js), so Back, Forward and reload work.
     ("history: the browser's", "const navState = () => (ui.nav ||= { list: [], at: -1, going: false });", "const navState = () => Rubedo.nav;"),
     ("history: noted in the address", "function navNote() {\n", "function navNote() {\n  return Rubedo.place();\n"),

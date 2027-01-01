@@ -67,6 +67,7 @@ export class Docker {
     this.unknown = [];   // What nothing here answers.
     this.helpers = [];   // The containers Rubedo made: {id, body, files, running}
     this.execs = new Map();
+    this.shells = new Map(); // Those with a terminal: exec → container.
     this.file = COMPOSE_FILE;
     this.registry = { "nginx:latest": digest("b"), "postgres:17": digest("c"), "ghcr.io/x/app:1": digest("d") }; // What each tag is there.
     this.private = new Set(["ghcr.io/x/app:1"]); // For those signed in.
@@ -172,7 +173,7 @@ export class Docker {
       if (h && what === "logs") return r.end(framed(h.log));
       if (h && what === "archive" && q.method === "PUT") { Object.assign(h.files, untar(raw)); return say(null); }
       if (h && what === "archive") return r.end(tar("compose.yaml", Buffer.from(this.file)));
-      if (what === "exec") { const x = `exec${this.execs.size}`; this.execs.set(x, h?.files["draft.yaml"]); return say({ Id: x }, 201); }
+      if (what === "exec") { const x = `exec${this.execs.size}`; this.execs.set(x, h?.files["draft.yaml"]); if (body().Tty) this.shells.set(x, id); return say({ Id: x }, 201); }
       if (c && what === "stats") { r.writeHead(200); return r.flushHeaders(); } // None yet.
       if (h && what === "wait") return say({ StatusCode: h.code });
       if (h && !what && q.method === "DELETE") return say(null, 204);
@@ -186,8 +187,14 @@ export class Docker {
     const to = q.headers.upgrade;
     socket.write(`HTTP/1.1 101 UPGRADED\r\nConnection: Upgrade\r\nUpgrade: ${to}\r\n\r\n`);
     if (q.url === "/grpc") { if (head.length) socket.unshift(head); return this.#grpc.emit("connection", socket); }
+    const id = q.url.split("/")[2], draft = this.execs.get(id);
+    // A shell that only repeats what's typed, until "exit".
+    if (this.shells.has(id)) {
+      let typed = "";
+      socket.write("\x1b]7331;42\x07shell$ ");
+      return socket.on("data", (d) => { socket.write(d); typed += d; if (/exit\r/.test(typed)) socket.end(); });
+    }
     // Other commands, in the containers themselves, say nothing.
-    const draft = this.execs.get(q.url.split("/")[2]);
     socket.end(framed(draft ? this.#plan(draft) : ""));
   }
 }

@@ -120,11 +120,11 @@ const Rubedo = (() => {
   }
 
   /* Runs a command in a container and waits for it. */
-  async function exec(id, cmd, { user, env, onText } = {}) {
-    const x = await post(`/containers/${enc(id)}/exec`, { Cmd: cmd, AttachStdout: true, AttachStderr: true, ...(user ? { User: user } : {}), ...(env ? { Env: env } : {}) });
+  async function exec(id, cmd) {
+    const x = await post(`/containers/${enc(id)}/exec`, { Cmd: cmd, AttachStdout: true, AttachStderr: true });
     let output = "";
     const td = [new TextDecoder(), new TextDecoder()];
-    await open({ op: "exec", id: x.Id, tty: false }, demux((err, b) => { const t = td[+err].decode(b, { stream: true }); output += t; onText?.(t); })).done;
+    await open({ op: "exec", id: x.Id, tty: false }, demux((err, b) => { output += td[+err].decode(b, { stream: true }); })).done;
     const { ExitCode } = await get(`/exec/${x.Id}/json`);
     return { code: ExitCode, output };
   }
@@ -551,14 +551,6 @@ done`;
     } catch (e) { say("error", text(e)); }
   }
 
-  /* The Terminal tab on a container's page: one command at a time. */
-  async function run1({ id, path: cmd, value }) {
-    try {
-      const { code, output } = await exec(id, ["sh", "-c", cmd], { user: value?.uid != null ? String(value.uid) : value?.user, env: value?.home ? [`HOME=${value.home}`] : undefined, onText: (chunk) => emit("exec-out", { id, cmd, chunk }) });
-      emit("exec", { id, cmd, code, output });
-    } catch (e) { emit("exec", { id, cmd, code: -1, output: text(e) }); }
-  }
-
   /* ---- The terminal: a shell in a container ---- */
 
   const terms = new Map();
@@ -568,17 +560,18 @@ done`;
   // server can end it with its terminal: Docker would leave it running.
   const SHELL = 'printf "\\033]7331;%s\\007" "$$"; for s in bash ash sh; do p=$(command -v $s) && exec "$p"; done';
 
-  async function openTerm(id, { shell, cols, rows }) {
-    const t = { cols, rows, exec: null, h: null, gone: false };
+  // `type`: who asked, the panel (term) or a container's Terminal tab (cterm).
+  async function openTerm(id, { shell, cols, rows, user }, type = "term") {
+    const t = { type, cols, rows, exec: null, h: null, gone: false };
     terms.set(id, t);
-    const fail = (error) => { if (!t.gone) emit("term", { ev: "exit", id, code: -1, error }); terms.delete(id); };
+    const fail = (error) => { if (!t.gone) emit(type, { ev: "exit", id, code: -1, error }); terms.delete(id); };
     if (!shell) return fail("start a container first");
     try {
-      const x = await post(`/containers/${enc(shell)}/exec`, { Cmd: ["sh", "-c", SHELL], Tty: true, AttachStdin: true, AttachStdout: true, AttachStderr: true, Env: ["TERM=xterm-256color", "COLORTERM=truecolor"], ...(rows && cols ? { ConsoleSize: [rows, cols] } : {}) });
+      const x = await post(`/containers/${enc(shell)}/exec`, { Cmd: ["sh", "-c", SHELL], Tty: true, AttachStdin: true, AttachStdout: true, AttachStderr: true, Env: ["TERM=xterm-256color", "COLORTERM=truecolor"], ...(user ? { User: user } : {}), ...(rows && cols ? { ConsoleSize: [rows, cols] } : {}) });
       if (t.gone) return;
       t.exec = x.Id;
       let head = new Uint8Array(0);
-      const show = (b) => { if (b.length && !t.gone) emit("term", { ev: "data", id, b64: b64(b) }); };
+      const show = (b) => { if (b.length && !t.gone) emit(type, { ev: "data", id, b64: b64(b) }); };
       t.h = open({ op: "exec", id: x.Id, tty: true }, (b) => {
         if (!head) return show(b);
         const j = new Uint8Array(head.length + b.length); j.set(head); j.set(b, head.length);
@@ -596,11 +589,13 @@ done`;
       const { ExitCode } = await get(`/exec/${x.Id}/json`).catch(() => ({ ExitCode: 0 }));
       if (ExitCode === 126 || ExitCode === 127) return fail("this container has no shell");
       terms.delete(id);
-      emit("term", { ev: "exit", id, code: ExitCode });
+      emit(type, { ev: "exit", id, code: ExitCode });
     } catch (e) { fail(text(e)); }
   }
   const resize = (t) => { if (t.exec && t.cols && t.rows) call("POST", `/exec/${t.exec}/resize?h=${t.rows}&w=${t.cols}`).catch(() => {}); };
   function closeTerm(id) { const t = terms.get(id); if (t) { t.gone = true; t.h?.close(); terms.delete(id); } }
+
+  const closeTerms = (type) => { for (const [id, t] of [...terms]) if (t.type === type) closeTerm(id); };
 
   async function copy(t) {
     if (navigator.clipboard && isSecureContext) return navigator.clipboard.writeText(t).catch(() => {});
@@ -640,7 +635,7 @@ done`;
     else if (name === "input") t?.h?.send(unb64(value));
     else if (name === "resize") { if (t) { Object.assign(t, value); resize(t); } }
     else if (name === "close") closeTerm(id);
-    else if (name === "closeall") for (const k of [...terms.keys()]) closeTerm(k);
+    else if (name === "closeall") closeTerms("term");
     else if (name === "copy") copy(value);
     else if (name === "paste") paste(id);
     else if (name === "link") openUrl(value);
@@ -949,11 +944,16 @@ done`;
       const words = /^[a-zA-Z-]+$/.test(name) && await fetch(url(`/lang/${name}.json`)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
       if (words) kiriWords({ [name]: KEYS.map((k) => words[k] ?? null) }); // Both the page's.
     },
-    about, container, ports, env, listening: (m) => listening(m), logs, stats, files, preview, download, exec: run1, term,
+    about, container, ports, env, listening: (m) => listening(m), logs, stats, files, preview, download, term,
     logsstop: () => stop("logs"),
     statsstop: () => stop("stats"),
     async lastlogs({ id }) { try { emit("lastlogs", { id, lines: plain(await tail(id, 60)).replace(/\n$/, "").split("\n") }); } catch (e) { emit("lastlogs", { id, lines: [], error: text(e) }); } },
     async inspect({ id, value }) { try { emit("inspect", { id, info: await get(`/containers/${enc(id)}/json`), req: value }); } catch (e) { if (e.status !== 404) say("error", text(e)); } },
+    cterm({ name, id, value }) {
+      if (name === "open") openTerm(id, { ...value, shell: value.container, user: value.uid != null ? String(value.uid) : value.user }, "cterm");
+      else if (name === "closeall") closeTerms("cterm");
+      else term({ name, id, value });
+    },
     terminal({ name }) { const c = last?.containers.find((x) => x.Id === name || bare(x.Names?.[0]) === name); if (c && offer(c.Id)) htNewTab(c.Id); },
     pull, run, rmi,
     cancelpull: ({ name }) => pulls.get(name)?.(),
