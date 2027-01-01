@@ -25,17 +25,19 @@ More in [docs/screenshots](docs/screenshots).
 ## Run it
 
 ```sh
-docker build -t rubedo .
 docker run -d --name rubedo -p 127.0.0.1:8080:8080 \
-  -v /var/run/docker.sock:/var/run/docker.sock rubedo
+  -v /var/run/docker.sock:/var/run/docker.sock ghcr.io/t1m0thyj/rubedo
 ```
 
 Then open <http://localhost:8080>.
 
 On a server or NAS, copy [compose.example.yaml](compose.example.yaml) to
 `compose.yaml`, put `RUBEDO_AUTH=me:a-long-password` in a file named `.env`
-beside it, and run `docker compose up -d --build`. Then open
+beside it, and run `docker compose up -d`. Then open
 `http://<its address>:8080` from any computer on your network.
+
+The image is for amd64 and arm64. To build it yourself, see
+[Development](docs/development.md#build-and-test).
 
 > [!WARNING]
 > Whoever can use the Docker socket is root on its host, and so is whoever can

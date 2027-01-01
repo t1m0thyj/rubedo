@@ -2,6 +2,7 @@ name: Test
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 permissions:
   contents: read
@@ -26,3 +27,59 @@ jobs:
       - run: cargo test --locked
       - run: cargo build --locked
       - run: node tests/ui.mjs
+
+  # The image, once the tests pass: each half on a machine of its own kind, then
+  # both under one name. main is `latest`, and v1.2.3 is `1.2.3`.
+  build:
+    needs: test
+    if: github.event_name == 'push' && github.repository == 't1m0thyj/rubedo'
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      amd64: ${{ steps.push.outputs.amd64 }}
+      arm64: ${{ steps.push.outputs.arm64 }}
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+        env:
+          TOKEN: ${{ github.token }}
+      - id: push
+        run: |
+          docker buildx create --use
+          docker buildx build . --provenance=false --metadata-file meta.json \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label org.opencontainers.image.licenses=Apache-2.0 \
+            --output "type=image,name=$IMAGE,push-by-digest=true,name-canonical=true,push=true"
+          echo "$ARCH=$(jq -r '."containerimage.digest"' meta.json)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+      AMD64: ${{ needs.build.outputs.amd64 }}
+      ARM64: ${{ needs.build.outputs.arm64 }}
+    steps:
+      - run: docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+        env:
+          TOKEN: ${{ github.token }}
+      - run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then tags=(-t "$IMAGE:${GITHUB_REF_NAME#v}"); else tags=(-t "$IMAGE:latest" -t "$IMAGE:sha-${GITHUB_SHA::7}"); fi
+          docker buildx imagetools create "${tags[@]}" "$IMAGE@$AMD64" "$IMAGE@$ARM64"

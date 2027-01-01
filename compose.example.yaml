@@ -1,10 +1,10 @@
 # Copy this to compose.yaml, and put your password in a file named .env beside it:
 #   RUBEDO_AUTH=me:a-long-password
-# Then: docker compose up -d --build
+# Then: docker compose up -d
 services:
   rubedo:
-    image: rubedo
-    build: . # Rubedo's source. Remove this line if you loaded a built image instead.
+    image: ghcr.io/t1m0thyj/rubedo
+    # build: . # To build it from Rubedo's source instead.
     container_name: rubedo
     restart: unless-stopped
     # Open http://<this machine>:8080. If 8080 is taken, change the first number.

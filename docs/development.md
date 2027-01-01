@@ -30,6 +30,10 @@ DOCKER_HOST=tcp://127.0.0.1:2375 cargo run
 [tests/ui.mjs](../tests/ui.mjs) opens the page in Chrome or Edge against a
 made-up Docker. It needs Node 22 and no packages.
 
+`docker build -t rubedo .` makes the image. GitHub tests each push to `main`,
+then publishes it as `ghcr.io/t1m0thyj/rubedo:latest`; a tag such as `v1.2.3`
+becomes `:1.2.3`.
+
 ## Moving to a newer Kiri
 
 Run `./update-kiri.sh`. It copies Kiri's files, lists what changed and any
