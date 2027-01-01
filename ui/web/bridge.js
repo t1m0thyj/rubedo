@@ -621,13 +621,20 @@ done`;
     window.open(to.href, "_blank", "noopener,noreferrer");
   }
 
+  /* The containers a terminal can open in, and the one it does unless told: `id`, else the one shown,
+     else Rubedo's own. The page asks once, so it hears again when that changes. */
+  let offered = "";
+  function offer(id) {
+    const shells = (last?.containers || []).filter((c) => c.State === "running").map((c) => ({ id: c.Id, label: bare(c.Names?.[0]) }));
+    const up = (x) => shells.some((s) => s.id === x) && x, e = { shells, default: up(id) || up(ui.detail?.id) || up(place.container) || shells[0]?.id || "" };
+    const was = offered;
+    offered = JSON.stringify(e);
+    if (offered !== was && shells.length) emit("term", { ev: "shells", ...e });
+    return shells.length > 0;
+  }
+
   function term({ name, id, value }) {
-    if (name === "shells") {
-      const up = (last?.containers || []).filter((c) => c.State === "running").map((c) => ({ id: c.Id, label: bare(c.Names?.[0]) }));
-      const shown = typeof ui !== "undefined" && up.find((s) => s.id === ui.detail?.id);
-      if (!up.length) say("error", "Start a container to open a terminal in it.");
-      return emit("term", { ev: "shells", shells: up, default: (shown || up[0])?.id || "" });
-    }
+    if (name === "shells") { offered = ""; if (!offer()) say("error", "Start a container to open a terminal in it."); return; }
     const t = terms.get(id);
     if (name === "open") openTerm(id, value);
     else if (name === "input") t?.h?.send(unb64(value));
@@ -947,7 +954,7 @@ done`;
     statsstop: () => stop("stats"),
     async lastlogs({ id }) { try { emit("lastlogs", { id, lines: plain(await tail(id, 60)).replace(/\n$/, "").split("\n") }); } catch (e) { emit("lastlogs", { id, lines: [], error: text(e) }); } },
     async inspect({ id, value }) { try { emit("inspect", { id, info: await get(`/containers/${enc(id)}/json`), req: value }); } catch (e) { if (e.status !== 404) say("error", text(e)); } },
-    terminal({ name }) { const c = last?.containers.find((x) => x.Id === name || bare(x.Names?.[0]) === name); if (c) { emit("term", { ev: "shells", shells: last.containers.filter((x) => x.State === "running").map((x) => ({ id: x.Id, label: bare(x.Names?.[0]) })), default: c.Id }); htNewTab(c.Id); } },
+    terminal({ name }) { const c = last?.containers.find((x) => x.Id === name || bare(x.Names?.[0]) === name); if (c && offer(c.Id)) htNewTab(c.Id); },
     pull, run, rmi,
     cancelpull: ({ name }) => pulls.get(name)?.(),
     needs,
@@ -1020,6 +1027,7 @@ done`;
   }
 
   function note(replace) {
+    if (typeof ht !== "undefined" && ht?.shells) offer();
     if (nav.going) return;
     const h = where();
     if (want) { if (h.view === want.view && !h.item) return; want = null; }

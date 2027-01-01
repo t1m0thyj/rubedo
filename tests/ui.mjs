@@ -93,6 +93,8 @@ class Page {
 /* ---- The tests ---- */
 
 const docker = new Docker();
+// For a page whose Rubedo is in a container of its own.
+const INSIDE = `{ const f = fetch; window.fetch = async (u, o) => { const r = await f(u, o); if (!String(u).endsWith("/api/host")) return r; const v = await r.json(); v.docker.container = "${SELF}"; return Response.json(v); }; }`;
 const tests = {
   async "every page opens, and the sidebar counts"({ open }) {
     const page = await open();
@@ -118,6 +120,20 @@ const tests = {
     await page.click(`[data-c="start"][data-id="${id}"]`); // There once the list has it stopped.
     await page.until("it running again", (i) => ui.containers.find((c) => c.Id === i).State === "running", id);
     assert.deepEqual(asked().filter((a) => a.includes(id)), [`POST /containers/${id}/stop`, `POST /containers/${id}/start`]);
+  },
+
+  async "a terminal opens in the container shown, or else Rubedo's"({ open }) {
+    docker.containers.push({ ...docker.containers[2], Id: SELF, Names: ["/rubedo"] });
+    const page = await open("", INSIDE), opens = (id) => page.until(`terminals to open in ${id[0]}`, (x) => ht.def === x, id);
+    await page.until("the lists", () => ui.containers.length === 7);
+    await page.run(() => send("term", { name: "shells" }));
+    await opens(SELF);
+    for (const id of ["a".repeat(64), "c".repeat(64)]) {
+      await page.run((x) => openDetail(x), id);
+      await opens(id);
+    }
+    await page.run((x) => openDetail(x), "f".repeat(64)); // Not running.
+    await opens(SELF);
   },
 
   async "a project's compose file is edited and applied"({ open }) {
@@ -217,8 +233,7 @@ const tests = {
   },
 
   async "docker login's sign-ins are used, and left alone"({ open }) {
-    // As in a container of its own, with Docker's folder mounted.
-    const page = await open("#/settings/general", `{ const f = fetch; window.fetch = async (u, o) => { const r = await f(u, o); if (!String(u).endsWith("/api/host")) return r; const v = await r.json(); v.docker.container = "${SELF}"; return Response.json(v); }; }`);
+    const page = await open("#/settings/general", INSIDE); // With Docker's folder mounted.
     const settings = (tab, t) => page.click(`button[data-stab="${tab}"]`).then(() => page.shows(t, ".settings-body"));
     const HUB = "https://index.docker.io/v1/", auth = Buffer.from("me:a:b").toString("base64");
     await page.click('[data-imageupdates="1"]');

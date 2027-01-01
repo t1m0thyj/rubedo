@@ -103,7 +103,8 @@ Share, Forge builds, image scans, plugins, and the settings for them.
 - **Builds** lists what `docker build` and `docker compose build` ran on that
   host, named after the image. Builds by Rubedo's own Apply or a separate
   `buildx` builder aren't in it.
-- **Terminal** tabs open in containers, not on the host.
+- **Terminal** tabs open in containers, not on the host: in the one you're
+  viewing, or else in Rubedo's own.
 - **Stopped or failed**: Docker doesn't keep who stopped a container, so one that
   exits with 143 or 130, the codes of `docker stop`'s signals, counts as stopped.
 - **The dot on a container's icon** marks an image update. Kiri's marks a
